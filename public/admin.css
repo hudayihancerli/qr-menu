@@ -110,6 +110,28 @@ a:hover,
     background-color: #8F281E;
 }
 
+.is-disabled,
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    filter: grayscale(0.35);
+}
+
+.action-btn.is-disabled:hover,
+.action-btn:disabled:hover {
+    background-color: var(--bg-header);
+}
+
+.update.is-disabled:hover,
+.update:disabled:hover {
+    background-color: #2A7B5F;
+}
+
+.delete.is-disabled:hover,
+.delete:disabled:hover {
+    background-color: #B9382C;
+}
+
 hr {
     border: none;
     border-block-start: 1px solid var(--border-subtle);

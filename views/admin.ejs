@@ -18,7 +18,7 @@ const canAccess = demoMode || (typeof sessionUserID !== 'undefined' && users && 
 
         <% if (demoMode) { %>
             <p class="demo-banner">
-                Canlı demo önizleme modundasınız. Yaptığınız değişiklikler bu tarayıcıda görüntülenir; gerçek veritabanı ve kalıcı yönetim için projeyi yerelde <code>npm start</code> ile çalıştırabilirsiniz.
+                Canlı demo (salt okunur) modundasınız. Başkalarının menüyü değiştirmemesi için <strong>ekleme</strong>, <strong>düzenleme</strong> ve <strong>silme</strong> işlemleri devre dışıdır. Yerel kullanımda (<code>npm start</code>) tüm işlemler aktiftir.
             </p>
         <% } %>
 
@@ -29,7 +29,8 @@ const canAccess = demoMode || (typeof sessionUserID !== 'undefined' && users && 
                 <a href="<%= base %>/admin/createProduct">Ürün Ekle</a>
                 <a href="<%= base %>/logout">Çıkış Yap</a>
             <% } else { %>
-                <button type="button" class="action-btn" id="demoResetBtn">Varsayılanlara Dön</button>
+                <button type="button" class="action-btn is-disabled" disabled title="Canlı demoda devre dışı">Kategori Ekle</button>
+                <button type="button" class="action-btn is-disabled" disabled title="Canlı demoda devre dışı">Ürün Ekle</button>
                 <button type="button" class="action-btn" id="demoLogoutBtn">Çıkış Yap</button>
             <% } %>
         </div>
@@ -40,13 +41,11 @@ const canAccess = demoMode || (typeof sessionUserID !== 'undefined' && users && 
                 <thead>
                     <tr>
                         <th scope="col">Kategori Adı</th>
-                        <% if (!demoMode) { %>
-                            <th scope="col">Düzenle</th>
-                        <% } %>
+                        <th scope="col">Düzenle</th>
                         <th scope="col">Sil</th>
                     </tr>
                 </thead>
-                <tbody id="categoriesTableBody">
+                <tbody>
                     <% for (let i = 0; i < categorySort.length; i++) { %>
                     <tr>
                         <td><%= categorySort[i].categoryName %></td>
@@ -54,7 +53,8 @@ const canAccess = demoMode || (typeof sessionUserID !== 'undefined' && users && 
                             <td><a href="<%= base %>/admin/updateCategory/<%= categorySort[i]._id %>" class="update">Düzenle</a></td>
                             <td><a onclick="return confirm('Emin misiniz?')" class="delete" href="<%= base %>/admin/deletecategory/<%= categorySort[i].categorySlug %>?_method=DELETE">Sil</a></td>
                         <% } else { %>
-                            <td><button type="button" class="delete" data-delete-cat="<%= categorySort[i]._id %>">Sil</button></td>
+                            <td><button type="button" class="update is-disabled" disabled title="Canlı demoda devre dışı">Düzenle</button></td>
+                            <td><button type="button" class="delete is-disabled" disabled title="Canlı demoda devre dışı">Sil</button></td>
                         <% } %>
                     </tr>
                     <% } %>
@@ -73,13 +73,11 @@ const canAccess = demoMode || (typeof sessionUserID !== 'undefined' && users && 
                         <th scope="col">Ürün Açıklaması</th>
                         <th scope="col">Ürün Fiyatı</th>
                         <th scope="col">Ürün Kategorisi</th>
-                        <% if (!demoMode) { %>
-                            <th scope="col">Düzenle</th>
-                        <% } %>
+                        <th scope="col">Düzenle</th>
                         <th scope="col">Sil</th>
                     </tr>
                 </thead>
-                <tbody id="productsTableBody">
+                <tbody>
                     <% for (let i = 0; i < productSort.length; i++) { %>
                     <tr>
                         <td><%= productSort[i].productName %></td>
@@ -90,7 +88,8 @@ const canAccess = demoMode || (typeof sessionUserID !== 'undefined' && users && 
                             <td><a href="<%= base %>/admin/updateProduct/<%= productSort[i]._id %>" class="update">Düzenle</a></td>
                             <td><a href="<%= base %>/admin/deleteProduct/<%= productSort[i]._id %>?_method=DELETE" class="delete" onclick="return confirm('Emin misiniz?')">Sil</a></td>
                         <% } else { %>
-                            <td><button type="button" class="delete" data-delete-prod="<%= productSort[i]._id %>">Sil</button></td>
+                            <td><button type="button" class="update is-disabled" disabled title="Canlı demoda devre dışı">Düzenle</button></td>
+                            <td><button type="button" class="delete is-disabled" disabled title="Canlı demoda devre dışı">Sil</button></td>
                         <% } %>
                     </tr>
                     <% } %>
@@ -99,7 +98,6 @@ const canAccess = demoMode || (typeof sessionUserID !== 'undefined' && users && 
         </div>
 
         <% if (demoMode) { %>
-            <script type="application/json" id="demoSeedData"><%- JSON.stringify({ categories: categorySort, products: productSort }).replace(/</g, '\\u003c') %></script>
             <script src="<%= base %>/demo-admin.js"></script>
         <% } %>
     <% } else { %>
