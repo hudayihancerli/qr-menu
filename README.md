@@ -1,41 +1,31 @@
-﻿# QR MENU
+﻿# QR Menu
 
-### Kullanılan teknolojiler
-- HTML
-- CSS
-- JavaScript
-- Node.js
-- MongoDB
+Node.js, Express ve EJS ile geliştirilmiş kafe/restoran QR menü uygulaması. Varsayılan olarak yerleşik **mock veri** ile çalışır; MongoDB desteği kod içinde hazırdır ve `USE_MONGODB = false` ayarıyla kapalıdır.
 
-**controllers** > *category, page, product, user*
-**models** > *category, product, user*
-**views** > *index, admin, 404, category, createcategory, create product, login, updateCategory, updateProduct*
-**public** > *css, img, uploads*
+## Kullanım (Varsayılan Mock Veri Modu)
 
-###  Uygulamayı nasıl çalıştırabilirim?
+Veritabanı kurulumuna gerek kalmadan doğrudan çalıştırabilirsiniz:
 
-1.  cmd'yi açın.
+```bash
+npm install
+npm start
+```
 
-2.  Uygulamanın oluşturulmasını istediğiniz dizini seçin. `cd desktop`
+Uygulama `http://localhost:5000` adresinde açılır.
 
-3.  `git clone https://github.com/hudayihancerli/qr-menu.git`
+- **Yönetim paneli girişi:** `http://localhost:5000/login`
+- **Varsayılan mock yönetici:** `admin` / `admin123`
 
-4. Uygulama dizinine gelin  ` cd qr-menu` ve vsCodeyi başlatın `code .`  
+## MongoDB Modunu Açma
 
-5. Terminli çalıştırıp `npm i` komutunu girerek bağımlılıkları yükleyin.
+MongoDB desteği (`mongoose` ve `connect-mongo`) projede korunmuştur. Gerçek MongoDB kullanmak için:
 
-6. Ana dizine .env  dosyası oluşturun.
+1. `app.js` içindeki `USE_MONGODB` değerini `true` yapın (veya `.env` dosyasına `USE_MONGODB=true` ekleyin).
+2. Proje kök dizininde `.env` dosyası oluşturup MongoDB bağlantı adresinizi tanımlayın:
 
-7. Tarayıcınızdan mongodb'ye giriş yapın ve veritabanızın bağlantı kodunu kopyalayın
+```env
+USE_MONGODB=true
+MONGO_URL=mongodb+srv://<kullanici>:<sifre>@<cluster>/<veritabani>
+```
 
-8. .env içerisinde 'MONGO_URL=Bağlantıkodu'  şeklinde yapıştırın ve bilgilerinizi düzenleyin
-
-9. Terminale gelip `npm run start` yazın.
-
-10. Admin adı ve şifresini veritabanınız users bölümüne userName, userPass adıyla kaydedin. örneğin: `userName: admin` `userPass: admin123`
-
-11. Terminalde verilen link'i açın.
-
-12. Admin girişi için anasayfadayken urlnizin sonuna /login yazın ve giriş yapın
-
-13. Tebrikler 👏👏 ürünü istediğiniz gibi kullanabilirsiniz. 😎
+3. `users` koleksiyonuna `userName` ve `userPass` alanlarıyla bir yönetici kaydı ekleyip `npm start` ile başlatın.

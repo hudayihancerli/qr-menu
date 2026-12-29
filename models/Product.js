@@ -1,7 +1,8 @@
-const { default: mongoose } = require('mongoose');
-const moongose =  require('mongoose');
+const mongoose = require('mongoose');
+const db = require('../config/db');
+const mockStore = require('../data/mockStore');
 
-const Schema = moongose.Schema;
+const Schema = mongoose.Schema;
 
 const ProductSchema = new Schema({
     productName: {
@@ -13,11 +14,11 @@ const ProductSchema = new Schema({
         require: true,
         trim: true
     },
-    productPrice:{
-        type: Number,
+    productPrice: {
+        type: Number
     },
     productImage: {
-        type: String,
+        type: String
     },
     productCreateAt: {
         type: Date,
@@ -26,11 +27,9 @@ const ProductSchema = new Schema({
     productCategory: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Category'
-    },
-    
+    }
 });
 
+const MongooseProduct = mongoose.model('Product', ProductSchema);
 
-const product = mongoose.model('Product', ProductSchema);
-
-module.exports = product;
+module.exports = db.createModelProxy(MongooseProduct, mockStore.Product);

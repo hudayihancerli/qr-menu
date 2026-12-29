@@ -1,16 +1,16 @@
 const mongoose = require('mongoose');
+const slugify = require('slugify');
+const db = require('../config/db');
+const mockStore = require('../data/mockStore');
+
 const Schema = mongoose.Schema;
 
-const slugify = require('slugify');
-
 const CategorySchema = new Schema({
-    categoryName:{
+    categoryName: {
         type: String,
         unique: true
     },
-
     categoryImage: String,
-
     categoryCreateAt: {
         type: Date,
         default: Date.now
@@ -19,19 +19,16 @@ const CategorySchema = new Schema({
         type: String,
         unique: true
     }
-
 });
 
-
-CategorySchema.pre('validate', function(next){
+CategorySchema.pre('validate', function (next) {
     this.categorySlug = slugify(this.categoryName, {
-        lower:true,
-        strict:true
-    })
-    next()
-})
+        lower: true,
+        strict: true
+    });
+    next();
+});
 
+const MongooseCategory = mongoose.model('Category', CategorySchema);
 
-const Category = mongoose.model('Category', CategorySchema); //new
-
-module.exports = Category;
+module.exports = db.createModelProxy(MongooseCategory, mockStore.Category);

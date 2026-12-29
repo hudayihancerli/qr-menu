@@ -1,92 +1,104 @@
 const Category = require('../models/Category.js');
 const Product = require('../models/Product.js');
-
 const fs = require('fs');
+const path = require('path');
 
-exports.createProduct = (req,res) => {
-    try {
-        let date = Date.now();
-        const uploadDir = 'public/uploads';
-
-        if(!fs.existsSync(uploadDir)){
-            fs.mkdirSync(uploadDir);
-        }
-
-        let uploadImage = req.files.productImage;
-        let uploadPath = __dirname + '/../public/uploads/'  + date + '_Product_'+  uploadImage.name
-
-        uploadImage.mv(uploadPath, async () => {
-            await Product.create({
-                ...req.body,
-                productImage: '/uploads/' +  date + '_Product_'+  uploadImage.name
-            })
-        })
-
-        res.redirect('/admin');
-    }catch (error){
-        res.status(200).render('404');
+function safeUnlinkUploadedFile(relativePath) {
+    if (!relativePath || !relativePath.startsWith('/uploads/')) {
+        return Promise.resolve();
     }
+    const fullPath = path.join(__dirname, '..', 'public', relativePath);
+    return fs.promises.unlink(fullPath).catch(() => {});
 }
 
-exports.getProductInCategory = async (req,res) => {
+exports.createProduct = async (req, res) => {
     try {
-        const categorySort =  await Category.find().sort('-categoryCreateAt');
+        let productImage = '/img/mock/sicak-icecekler.svg';
+
+        if (req.files && req.files.productImage) {
+            const date = Date.now();
+            const uploadDir = path.join(__dirname, '..', 'public', 'uploads');
+
+            if (!fs.existsSync(uploadDir)) {
+                fs.mkdirSync(uploadDir, { recursive: true });
+            }
+
+            const uploadImage = req.files.productImage;
+            const fileName = date + '_Product_' + uploadImage.name;
+            const uploadPath = path.join(uploadDir, fileName);
+
+            await new Promise((resolve, reject) => {
+                uploadImage.mv(uploadPath, (err) => (err ? reject(err) : resolve()));
+            });
+
+            productImage = '/uploads/' + fileName;
+        }
+
+        await Product.create({
+            ...req.body,
+            productImage
+        });
+
+        res.redirect('/admin');
+    } catch (error) {
+        res.status(200).render('404');
+    }
+};
+
+exports.getProductInCategory = async (req, res) => {
+    try {
+        const categorySort = await Category.find().sort('-categoryCreateAt');
         const product = await Product.find().populate('productCategory');
-        const dateYear = new  Date().getFullYear();
+        const dateYear = new Date().getFullYear();
         const CategoryInProduct = [];
 
-        product.forEach(product => {
-            
-            if(product.productCategory.categorySlug === req.params.categorySlug){
-                CategoryInProduct.push(product)
-                
+        product.forEach((item) => {
+            if (item.productCategory && item.productCategory.categorySlug === req.params.categorySlug) {
+                CategoryInProduct.push(item);
             }
         });
-       
 
         res.status(200).render('category', {
             categorySort,
             CategoryInProduct,
             dateYear
         });
-
-    }catch (error){
+    } catch (error) {
         res.status(200).render('404');
     }
-}
+};
 
-exports.deleteProduct = async (req,res) => {
+exports.deleteProduct = async (req, res) => {
     try {
-       const productDelete =  await Product.findOneAndRemove({_id: req.params.id});
+        const productDelete = await Product.findOneAndRemove({ _id: req.params.id });
+        if (!productDelete) {
+            return res.redirect('/admin');
+        }
 
-        
-        fs.unlink( __dirname + '/../public' + productDelete.productImage, (err) => {
-            res.status(200).render('404');
-        });
+        await safeUnlinkUploadedFile(productDelete.productImage);
 
- 
-        res.status(200).redirect('/admin')
-    }catch (error){
+        res.redirect('/admin');
+    } catch (error) {
         res.status(200).render('404');
     }
-}
+};
 
-exports.updateProduct = async (req,res) => {
+exports.updateProduct = async (req, res) => {
     try {
-        const product = await Product.findById({_id: req.params.id});
+        const product = await Product.findById({ _id: req.params.id });
+        if (!product) {
+            return res.redirect('/admin');
+        }
 
         product.productName = req.body.productName;
         product.productDescription = req.body.productDescription;
         product.productPrice = req.body.productPrice;
         product.productCategory = req.body.productCategory;
-        
 
-        product.save();
+        await product.save();
 
-        res.status(201).redirect('/admin')
-        
-    }catch (error){
+        res.redirect('/admin');
+    } catch (error) {
         res.status(200).render('404');
     }
-
-}
+};
