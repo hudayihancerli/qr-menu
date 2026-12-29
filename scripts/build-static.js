@@ -48,7 +48,9 @@ async function buildStaticSite() {
             basePath,
             categorySort: categories,
             CategoryInProduct: categoryProducts,
-            dateYear
+            dateYear,
+            activeSlug: cat.categorySlug,
+            activeCategoryName: cat.categoryName
         });
         fs.writeFileSync(path.join(categoryDir, 'index.html'), categoryHtml, 'utf8');
     }

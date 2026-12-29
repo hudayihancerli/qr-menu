@@ -5,11 +5,27 @@
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>404 - QR Menü</title>
+    <title>404 - Sayfa Bulunamadı | QR Menü</title>
     <link rel="stylesheet" href="<%= base %>/style.css">
 </head>
 <body>
-    <h1>404</h1>
-    <script src="<%= base %>/style.js"></script>
+    <div class="page-shell">
+        <header class="site-header">
+            <div class="shell-inner site-header-inner">
+                <a href="<%= base %>/" class="brand-link" aria-label="QR Menü ana sayfa">
+                    <img src="<%= base %>/img/logo.svg" alt="Cafe Menü">
+                </a>
+            </div>
+        </header>
+
+        <main class="not-found-page">
+            <div class="not-found-card">
+                <p class="not-found-code">404</p>
+                <h1>Sayfa bulunamadı</h1>
+                <p>Aradığınız menü sayfası taşınmış veya kaldırılmış olabilir.</p>
+                <a href="<%= base %>/" class="btn-primary">Menüye Dön</a>
+            </div>
+        </main>
+    </div>
 </body>
 </html>

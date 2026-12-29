@@ -1,33 +1,89 @@
-footer{
-    background-color: #64595D ;
+.site-footer {
+    background-color: var(--bg-header);
+    color: var(--text-on-dark);
+    border-block-start: 1px solid rgb(255 255 255 / 0.08);
+    padding-block: 1.75rem;
+}
+
+.site-footer-inner {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
-    padding-block: 1rem;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
 }
 
-footer p{
-    color: white;
-    font-size: 3rem;
+.footer-contact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+}
+
+.footer-label {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--text-on-dark-muted);
+}
+
+.footer-tel {
+    font-size: 0.95rem;
     font-weight: 600;
-    padding-block: .6rem;
+    color: var(--text-on-dark);
+    transition: color 0.18s ease;
 }
 
-footer .tel{
-    color: white;
-    font-size: 2rem;
-    font-weight: 600;
-    padding-block: .6rem;
+.footer-tel:hover {
+    color: var(--accent-soft);
 }
 
-footer .programci{
-    color: rgb(114, 161, 231);
-    font-size: 1rem;
+.footer-social {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    background-color: rgb(255 255 255 / 0.06);
+    color: var(--text-on-dark);
+    font-size: 0.82rem;
+    transition: background-color 0.18s ease, border-color 0.18s ease;
 }
 
-footer .year{
-    color: rgb(114, 161, 231);
-    font-size: 1rem;
-    margin-left: 1rem;
+.footer-social:hover {
+    background-color: rgb(200 90 50 / 0.25);
+    border-color: rgb(200 90 50 / 0.7);
+}
+
+.footer-social svg {
+    inline-size: 18px;
+    block-size: 18px;
+}
+
+.footer-credit {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+    color: var(--text-on-dark-muted);
+}
+
+.footer-credit a {
+    color: var(--text-on-dark);
+    font-weight: 500;
+}
+
+.footer-credit a:hover {
+    color: var(--accent-soft);
+}
+
+.footer-credit p {
+    margin: 0;
+}
+
+@media (max-width: 600px) {
+    .site-footer-inner {
+        flex-direction: column;
+        align-items: flex-start;
+    }
 }

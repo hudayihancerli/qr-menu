@@ -58,10 +58,14 @@ exports.getProductInCategory = async (req, res) => {
             }
         });
 
+        const matchedCategory = categorySort.find((c) => c.categorySlug === req.params.categorySlug);
+
         res.status(200).render('category', {
             categorySort,
             CategoryInProduct,
-            dateYear
+            dateYear,
+            activeSlug: req.params.categorySlug,
+            activeCategoryName: matchedCategory ? matchedCategory.categoryName : ''
         });
     } catch (error) {
         res.status(200).render('404');
