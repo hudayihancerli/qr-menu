@@ -36,6 +36,7 @@ if (USE_MONGODB) {
 
 // template engine
 app.set('view engine', 'ejs');
+app.locals.basePath = '';
 
 // middlewares
 app.use(express.static('public'));
