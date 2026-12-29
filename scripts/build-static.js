@@ -19,7 +19,7 @@ function normalizeBasePath(value) {
 
 async function buildStaticSite() {
     const basePath = normalizeBasePath(process.env.BASE_PATH);
-    const dateYear = 2027;
+    const dateYear = new Date().getFullYear();
 
     fs.rmSync(DIST_DIR, { recursive: true, force: true });
     fs.mkdirSync(DIST_DIR, { recursive: true });
