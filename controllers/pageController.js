@@ -4,7 +4,7 @@ const User = require('../models/User.js');
 
 exports.getIndexPage = async (req,res) => {
     try {
-        const dateYear = new  Date().getFullYear();
+        const dateYear = 2027;
         const categorySort =  await Category.find({}).sort('-categoryCreateAt');
         const product =  await Product.find({}).sort('-productCreateAt').populate('productCategory');
         res.render('index',{

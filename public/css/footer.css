@@ -81,6 +81,19 @@
     margin: 0;
 }
 
+.footer-admin-link {
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    background-color: rgb(255 255 255 / 0.06);
+    font-size: 0.78rem;
+}
+
+.footer-admin-link:hover {
+    background-color: rgb(200 90 50 / 0.25);
+    border-color: rgb(200 90 50 / 0.7);
+}
+
 @media (max-width: 600px) {
     .site-footer-inner {
         flex-direction: column;

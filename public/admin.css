@@ -35,21 +35,61 @@ body h2 {
     color: var(--text-primary);
 }
 
-a {
+a,
+.action-btn {
     display: inline-block;
     padding: 0.45rem 0.9rem;
     margin: 0.25rem 0.35rem 0.25rem 0;
     border-radius: 999px;
+    border: none;
     background-color: var(--bg-header);
     color: #FAF6F0;
     text-decoration: none;
+    font: inherit;
     font-size: 0.875rem;
     font-weight: 500;
+    cursor: pointer;
     transition: background-color 0.18s ease;
 }
 
-a:hover {
+a:hover,
+.action-btn:hover {
     background-color: var(--accent);
+}
+
+.admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    margin-block-end: 1rem;
+}
+
+.demo-banner {
+    margin: 0 0 1.25rem;
+    padding: 0.8rem 1rem;
+    border-radius: 0.75rem;
+    background-color: #FCEEE8;
+    border: 1px solid rgb(200 90 50 / 0.3);
+    color: #7D3014;
+    font-size: 0.9rem;
+}
+
+.demo-banner code {
+    padding: 0.1rem 0.35rem;
+    border-radius: 0.3rem;
+    background: rgb(255 255 255 / 0.7);
+}
+
+.update,
+.delete {
+    border: none;
+    border-radius: 999px;
+    padding: 0.4rem 0.85rem;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
 }
 
 .update {

@@ -1,72 +1,112 @@
+<%
+const base = typeof basePath !== 'undefined' ? basePath : '';
+const demoMode = typeof isStaticDemo !== 'undefined' && isStaticDemo;
+const canAccess = demoMode || (typeof sessionUserID !== 'undefined' && users && users[0] && sessionUserID == users[0]._id);
+%>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin</title>
-    <link rel="stylesheet" href="admin.css">
+    <title>Admin - QR Menü</title>
+    <link rel="stylesheet" href="<%= base %>/admin.css">
 </head>
-<body>
-    <% if(sessionUserID == users[0]._id ) { %>
-    <h1>Admin</h1>
-    <a href="/logout">Çıkış yap</a><br> 
-    <a href="/admin/createCategory">kategori ekle</a><br>
-    <a href="/admin/createProduct">ürün ekle</a>
+<body <%- demoMode ? `data-demo-admin="true" data-base="${base}"` : '' %>>
+    <% if (canAccess) { %>
+        <h1>Admin</h1>
 
-    <div class="categoriesList">
-        <h2>Kategoriler</h2>
-        <table class="table">
-            <thead>
-                <tr>
-                    <th scope="col">Kategori Adı</th>
-                    <th scope="col">Düzenle</th>
-                    <th scope="col">Sil</th>
-                </tr>
-            </thead>
-            <tbody>
-                <% for(let i = 0; i < categorySort.length; i++){ %>
-                <tr>
-                    <td><%= categorySort[i].categoryName %></td>
-                    <td><a href="/admin/updateCategory/<%= categorySort[i]._id %> " class="update">Düzenle</a></td>
-                    <td><a onclick="return confirm('Emin misiniz?')" class="delete" href="/admin/deletecategory/<%= categorySort[i].categorySlug %>?_method=DELETE" >Sil</a></td>
-                </tr>
-                <% } %>
-            </tbody>
-        </table>
-    </div>
-    <hr>
-    <div class="productsList">
-        
-        <h2>Ürünler</h2>
-        <table class="table">
-            <thead>
-                <tr>
-                    <th scope="col">Ürün Adı</th>
-                    <th scope="col">Ürün Açıklaması</th>
-                    <th scope="col">Ürün Fiyatı</th>
-                    <th scope="col">Ürün kategorisi</th>
-                    <th scope="col">Düzenle</th>
-                    <th scope="col">Sil</th>
-                </tr>
-            </thead>
-            <tbody>
-                <% for(let i = 0; i < productSort.length; i++){ %>
-                <tr>
-                    <td><%= productSort[i].productName %></td>
-                    <td><%= productSort[i].productDescription %></td>
-                    <td><%= productSort[i].productPrice %>₺</td>
-                    <td><%= productSort[i].productCategory.categoryName %></td>
-                    <td><a href="/admin/updateProduct/<%= productSort[i]._id %>" class="update">Düzenle</a></td>
-                    <td><a href="/admin/deleteProduct/<%= productSort[i]._id %>?_method=DELETE" class="delete" onclick="return confirm('Emin misiniz?')" >Sil</a></td>
-                </tr>
+        <% if (demoMode) { %>
+            <p class="demo-banner">
+                Canlı demo önizleme modundasınız. Yaptığınız değişiklikler bu tarayıcıda görüntülenir; gerçek veritabanı ve kalıcı yönetim için projeyi yerelde <code>npm start</code> ile çalıştırabilirsiniz.
+            </p>
+        <% } %>
 
-                <% } %>
-            </tbody>
-        </table>
-    </div>
+        <div class="admin-actions">
+            <a href="<%= base %>/">Menüyü Gör</a>
+            <% if (!demoMode) { %>
+                <a href="<%= base %>/admin/createCategory">Kategori Ekle</a>
+                <a href="<%= base %>/admin/createProduct">Ürün Ekle</a>
+                <a href="<%= base %>/logout">Çıkış Yap</a>
+            <% } else { %>
+                <button type="button" class="action-btn" id="demoResetBtn">Varsayılanlara Dön</button>
+                <button type="button" class="action-btn" id="demoLogoutBtn">Çıkış Yap</button>
+            <% } %>
+        </div>
+
+        <div class="categoriesList">
+            <h2>Kategoriler</h2>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th scope="col">Kategori Adı</th>
+                        <% if (!demoMode) { %>
+                            <th scope="col">Düzenle</th>
+                        <% } %>
+                        <th scope="col">Sil</th>
+                    </tr>
+                </thead>
+                <tbody id="categoriesTableBody">
+                    <% for (let i = 0; i < categorySort.length; i++) { %>
+                    <tr>
+                        <td><%= categorySort[i].categoryName %></td>
+                        <% if (!demoMode) { %>
+                            <td><a href="<%= base %>/admin/updateCategory/<%= categorySort[i]._id %>" class="update">Düzenle</a></td>
+                            <td><a onclick="return confirm('Emin misiniz?')" class="delete" href="<%= base %>/admin/deletecategory/<%= categorySort[i].categorySlug %>?_method=DELETE">Sil</a></td>
+                        <% } else { %>
+                            <td><button type="button" class="delete" data-delete-cat="<%= categorySort[i]._id %>">Sil</button></td>
+                        <% } %>
+                    </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+
+        <hr>
+
+        <div class="productsList">
+            <h2>Ürünler</h2>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th scope="col">Ürün Adı</th>
+                        <th scope="col">Ürün Açıklaması</th>
+                        <th scope="col">Ürün Fiyatı</th>
+                        <th scope="col">Ürün Kategorisi</th>
+                        <% if (!demoMode) { %>
+                            <th scope="col">Düzenle</th>
+                        <% } %>
+                        <th scope="col">Sil</th>
+                    </tr>
+                </thead>
+                <tbody id="productsTableBody">
+                    <% for (let i = 0; i < productSort.length; i++) { %>
+                    <tr>
+                        <td><%= productSort[i].productName %></td>
+                        <td><%= productSort[i].productDescription %></td>
+                        <td><%= productSort[i].productPrice %>₺</td>
+                        <td><%= productSort[i].productCategory ? productSort[i].productCategory.categoryName : 'Diğer' %></td>
+                        <% if (!demoMode) { %>
+                            <td><a href="<%= base %>/admin/updateProduct/<%= productSort[i]._id %>" class="update">Düzenle</a></td>
+                            <td><a href="<%= base %>/admin/deleteProduct/<%= productSort[i]._id %>?_method=DELETE" class="delete" onclick="return confirm('Emin misiniz?')">Sil</a></td>
+                        <% } else { %>
+                            <td><button type="button" class="delete" data-delete-prod="<%= productSort[i]._id %>">Sil</button></td>
+                        <% } %>
+                    </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+
+        <% if (demoMode) { %>
+            <script type="application/json" id="demoSeedData"><%- JSON.stringify({ categories: categorySort, products: productSort }).replace(/</g, '\\u003c') %></script>
+            <script src="<%= base %>/demo-admin.js"></script>
+        <% } %>
+    <% } else { %>
+        <h1>Yetkisiz Erişim</h1>
+        <p>Yönetim panelini görüntülemek için giriş yapmalısınız.</p>
+        <a href="<%= base %>/login/">Giriş Yap</a>
+        <a href="<%= base %>/">Menüye Dön</a>
     <% } %>
-
-    <script src="style.js"></script>
 </body>
 </html>

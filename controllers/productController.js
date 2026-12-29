@@ -49,7 +49,7 @@ exports.getProductInCategory = async (req, res) => {
     try {
         const categorySort = await Category.find().sort('-categoryCreateAt');
         const product = await Product.find().populate('productCategory');
-        const dateYear = new Date().getFullYear();
+        const dateYear = 2027;
         const CategoryInProduct = [];
 
         product.forEach((item) => {

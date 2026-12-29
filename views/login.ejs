@@ -1,25 +1,60 @@
+<%
+const base = typeof basePath !== 'undefined' ? basePath : '';
+const demoMode = typeof isStaticDemo !== 'undefined' && isStaticDemo;
+%>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>qr menu </title>
-    <link rel="stylesheet" href="/style.css">
+    <title>Admin Girişi - QR Menü</title>
+    <link rel="stylesheet" href="<%= base %>/style.css">
 </head>
 <body>
-    <div class="container">
-        <h3>Giriş</h3>
-        <form action="login" method="POST" enctype="multipart/form-data">
-            <label for="userName">Admin Adı</label>
-            <input type="text" name="userName" required>
-      
-            <label for="userPass">Admin Şifresi</label>
-            <input type="password" name="userPass" required>
+    <div class="page-shell">
+        <header class="site-header">
+            <div class="shell-inner site-header-inner">
+                <a href="<%= base %>/" class="brand-link" aria-label="QR Menü ana sayfa">
+                    <img src="<%= base %>/img/logo.svg" alt="Cafe Menü">
+                </a>
+                <a href="<%= base %>/" class="header-cta">
+                    <span>Menüye Dön</span>
+                </a>
+            </div>
+        </header>
 
-            <input type="submit" value="Giriş yap">
-        </form>
+        <main class="menu-main">
+            <div class="container">
+                <h3>Admin Girişi</h3>
+                <% if (demoMode) { %>
+                    <p style="margin: 0 0 1rem; padding: 0.65rem 0.85rem; border-radius: 0.625rem; background: var(--accent-soft); color: var(--accent-strong); font-size: 0.85rem; text-align: center;">
+                        Demo giriş bilgileri: <strong>admin</strong> / <strong>admin123</strong>
+                    </p>
+                <% } %>
+                <form
+                    action="<%= base %>/login"
+                    method="POST"
+                    enctype="multipart/form-data"
+                    <%- demoMode ? `data-demo-login="true" data-base="${base}"` : '' %>
+                >
+                    <label for="userName">Admin Adı</label>
+                    <input type="text" id="userName" name="userName" autocomplete="username" required>
+
+                    <label for="userPass">Admin Şifresi</label>
+                    <input type="password" id="userPass" name="userPass" autocomplete="current-password" required>
+
+                    <p id="loginError" role="alert" hidden style="margin: 0; color: #B9382C; font-size: 0.85rem; font-weight: 600;"></p>
+
+                    <input type="submit" value="Giriş yap">
+                    <a href="<%= base %>/" class="cancel">Menüye Dön</a>
+                </form>
+            </div>
+        </main>
     </div>
-    <script src="/style.js"></script>
+
+    <% if (demoMode) { %>
+        <script src="<%= base %>/demo-admin.js"></script>
+    <% } %>
 </body>
 </html>

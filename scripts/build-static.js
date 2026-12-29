@@ -19,7 +19,7 @@ function normalizeBasePath(value) {
 
 async function buildStaticSite() {
     const basePath = normalizeBasePath(process.env.BASE_PATH);
-    const dateYear = new Date().getFullYear();
+    const dateYear = 2027;
 
     fs.rmSync(DIST_DIR, { recursive: true, force: true });
     fs.mkdirSync(DIST_DIR, { recursive: true });
@@ -54,6 +54,27 @@ async function buildStaticSite() {
         });
         fs.writeFileSync(path.join(categoryDir, 'index.html'), categoryHtml, 'utf8');
     }
+
+    const loginDir = path.join(DIST_DIR, 'login');
+    fs.mkdirSync(loginDir, { recursive: true });
+    const loginHtml = await ejs.renderFile(path.join(VIEWS_DIR, 'login.ejs'), {
+        basePath,
+        isStaticDemo: true,
+        users: []
+    });
+    fs.writeFileSync(path.join(loginDir, 'index.html'), loginHtml, 'utf8');
+
+    const adminDir = path.join(DIST_DIR, 'admin');
+    fs.mkdirSync(adminDir, { recursive: true });
+    const adminHtml = await ejs.renderFile(path.join(VIEWS_DIR, 'admin.ejs'), {
+        basePath,
+        isStaticDemo: true,
+        categorySort: categories,
+        productSort: products,
+        users: [{ _id: 'user-1', userName: 'admin' }],
+        sessionUserID: 'user-1'
+    });
+    fs.writeFileSync(path.join(adminDir, 'index.html'), adminHtml, 'utf8');
 
     const notFoundHtml = await ejs.renderFile(path.join(VIEWS_DIR, '404.ejs'), {
         basePath
