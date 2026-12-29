@@ -7,7 +7,7 @@ const categories = [
         _id: 'cat-1',
         id: 'cat-1',
         categoryName: 'Kahvaltı & Tostlar',
-        categoryImage: '/img/mock/kahvalti.svg',
+        categoryImage: '/img/menu/kahvalti.jpg',
         categorySlug: 'kahvalti-ve-tostlar',
         categoryCreateAt: new Date('2026-01-06T10:00:00Z')
     },
@@ -15,7 +15,7 @@ const categories = [
         _id: 'cat-2',
         id: 'cat-2',
         categoryName: 'Ana Yemekler',
-        categoryImage: '/img/mock/ana-yemekler.svg',
+        categoryImage: '/img/menu/kofte.jpg',
         categorySlug: 'ana-yemekler',
         categoryCreateAt: new Date('2026-01-05T10:00:00Z')
     },
@@ -23,7 +23,7 @@ const categories = [
         _id: 'cat-3',
         id: 'cat-3',
         categoryName: 'Burger & Atıştırmalık',
-        categoryImage: '/img/mock/burger.svg',
+        categoryImage: '/img/menu/burger.jpg',
         categorySlug: 'burger-ve-atistirmalik',
         categoryCreateAt: new Date('2026-01-04T10:00:00Z')
     },
@@ -31,7 +31,7 @@ const categories = [
         _id: 'cat-4',
         id: 'cat-4',
         categoryName: 'Tatlılar',
-        categoryImage: '/img/mock/tatlilar.svg',
+        categoryImage: '/img/menu/cheesecake.jpg',
         categorySlug: 'tatlilar',
         categoryCreateAt: new Date('2026-01-03T10:00:00Z')
     },
@@ -39,7 +39,7 @@ const categories = [
         _id: 'cat-5',
         id: 'cat-5',
         categoryName: 'Sıcak İçecekler',
-        categoryImage: '/img/mock/sicak-icecekler.svg',
+        categoryImage: '/img/menu/turk-kahvesi.jpg',
         categorySlug: 'sicak-icecekler',
         categoryCreateAt: new Date('2026-01-02T10:00:00Z')
     },
@@ -47,7 +47,7 @@ const categories = [
         _id: 'cat-6',
         id: 'cat-6',
         categoryName: 'Soğuk İçecekler',
-        categoryImage: '/img/mock/soguk-icecekler.svg',
+        categoryImage: '/img/menu/limonata.jpg',
         categorySlug: 'soguk-icecekler',
         categoryCreateAt: new Date('2026-01-01T10:00:00Z')
     }
@@ -60,7 +60,7 @@ const products = [
         productName: 'Serpme Köy Kahvaltısı',
         productDescription: 'Ezine peyniri, bal-kaymak, zeytin çeşitleri, ev reçelleri ve sıcak pişi',
         productPrice: 340,
-        productImage: '/img/mock/kahvalti.svg',
+        productImage: '/img/menu/kahvalti.jpg',
         productCategory: 'cat-1',
         productCreateAt: new Date('2026-01-16T10:00:00Z')
     },
@@ -70,7 +70,7 @@ const products = [
         productName: 'Kaşarlı Sucuklu Bazlama Tost',
         productDescription: 'Tereyağlı bazlama ekmeğinde kasap sucuk, erimiş kaşar ve domates',
         productPrice: 145,
-        productImage: '/img/mock/kahvalti.svg',
+        productImage: '/img/menu/tost.jpg',
         productCategory: 'cat-1',
         productCreateAt: new Date('2026-01-15T10:00:00Z')
     },
@@ -80,7 +80,7 @@ const products = [
         productName: 'Sahanda Tereyağlı Yumurta',
         productDescription: 'Köy yumurtası, Trabzon tereyağı ve taze ekşi mayalı ekmek ile',
         productPrice: 110,
-        productImage: '/img/mock/kahvalti.svg',
+        productImage: '/img/menu/sahanda-yumurta.jpg',
         productCategory: 'cat-1',
         productCreateAt: new Date('2026-01-14T10:00:00Z')
     },
@@ -90,7 +90,7 @@ const products = [
         productName: 'Izgara Kasap Köfte',
         productDescription: 'Közlenmiş biber, domates, pilav ve baharatlı patates eşliğinde',
         productPrice: 290,
-        productImage: '/img/mock/ana-yemekler.svg',
+        productImage: '/img/menu/kofte.jpg',
         productCategory: 'cat-2',
         productCreateAt: new Date('2026-01-13T10:00:00Z')
     },
@@ -100,7 +100,7 @@ const products = [
         productName: 'Kremalı Mantarlı Penne',
         productDescription: 'Taze kültür mantarı, parmesan peyniri ve fesleğenli krema sos',
         productPrice: 220,
-        productImage: '/img/mock/ana-yemekler.svg',
+        productImage: '/img/menu/makarna.jpg',
         productCategory: 'cat-2',
         productCreateAt: new Date('2026-01-12T10:00:00Z')
     },
@@ -110,7 +110,7 @@ const products = [
         productName: 'Tavuklu Sezar Salata',
         productDescription: 'Izgara tavuk göğsü, kruton, parmesan ve özel Sezar sos',
         productPrice: 230,
-        productImage: '/img/mock/salata.svg',
+        productImage: '/img/menu/salata.jpg',
         productCategory: 'cat-2',
         productCreateAt: new Date('2026-01-11T10:00:00Z')
     },
@@ -120,7 +120,7 @@ const products = [
         productName: 'Şefin Gurme Burgeri',
         productDescription: '180 gr dana köfte, karamelize soğan, cheddar peyniri ve patates kızartması',
         productPrice: 275,
-        productImage: '/img/mock/burger.svg',
+        productImage: '/img/menu/burger.jpg',
         productCategory: 'cat-3',
         productCreateAt: new Date('2026-01-10T10:00:00Z')
     },
@@ -130,7 +130,7 @@ const products = [
         productName: 'Çıtır Tavuk & Baharatlı Patates',
         productDescription: 'Panelenmiş çıtır tavuk parçaları, kajun patates ve iki özel sos',
         productPrice: 195,
-        productImage: '/img/mock/burger.svg',
+        productImage: '/img/menu/citir-tavuk.jpg',
         productCategory: 'cat-3',
         productCreateAt: new Date('2026-01-09T10:00:00Z')
     },
@@ -140,7 +140,7 @@ const products = [
         productName: 'San Sebastian Cheesecake',
         productDescription: 'Belçika çikolatası sosu ile akışkan kıvamlı cheesecake',
         productPrice: 175,
-        productImage: '/img/mock/tatlilar.svg',
+        productImage: '/img/menu/cheesecake.jpg',
         productCategory: 'cat-4',
         productCreateAt: new Date('2026-01-08T10:00:00Z')
     },
@@ -150,7 +150,7 @@ const products = [
         productName: 'Fırın Fıstıklı Sütlaç',
         productDescription: 'Taş fırında kızarmış, bol Antep fıstıklı geleneksel köy sütlacı',
         productPrice: 140,
-        productImage: '/img/mock/sutlac.svg',
+        productImage: '/img/menu/sutlac.jpg',
         productCategory: 'cat-4',
         productCreateAt: new Date('2026-01-07T10:00:00Z')
     },
@@ -160,7 +160,7 @@ const products = [
         productName: 'Belçika Çikolatalı Sufle',
         productDescription: 'Sıcak servis edilen akışkan bitter sufle ve vanilyalı dondurma',
         productPrice: 165,
-        productImage: '/img/mock/sufle.svg',
+        productImage: '/img/menu/sufle.jpg',
         productCategory: 'cat-4',
         productCreateAt: new Date('2026-01-06T10:00:00Z')
     },
@@ -170,7 +170,7 @@ const products = [
         productName: 'Geleneksel Türk Kahvesi',
         productDescription: 'Çifte kavrulmuş bol köpüklü Türk kahvesi, lokum ikramıyla',
         productPrice: 85,
-        productImage: '/img/mock/turk-kahvesi.svg',
+        productImage: '/img/menu/turk-kahvesi.jpg',
         productCategory: 'cat-5',
         productCreateAt: new Date('2026-01-05T10:00:00Z')
     },
@@ -180,7 +180,7 @@ const products = [
         productName: 'Filtre Kahve',
         productDescription: 'Taze çekilmiş %100 Arabica çekirdeklerinden demleme kahve',
         productPrice: 95,
-        productImage: '/img/mock/sicak-icecekler.svg',
+        productImage: '/img/menu/filtre-kahve.jpg',
         productCategory: 'cat-5',
         productCreateAt: new Date('2026-01-04T10:00:00Z')
     },
@@ -190,7 +190,7 @@ const products = [
         productName: 'İnce Belli Rize Çayı',
         productDescription: 'Taze demlenmiş, tavşan kanı birinci sınıf Rize yaprak çayı',
         productPrice: 35,
-        productImage: '/img/mock/cay.svg',
+        productImage: '/img/menu/cay.jpg',
         productCategory: 'cat-5',
         productCreateAt: new Date('2026-01-03T10:00:00Z')
     },
@@ -200,7 +200,7 @@ const products = [
         productName: 'Ev Yapımı Naneli Limonata',
         productDescription: 'Taze nane yaprakları ve doğal sıkma limon ile ferahlatıcı tat',
         productPrice: 95,
-        productImage: '/img/mock/limonata.svg',
+        productImage: '/img/menu/limonata.jpg',
         productCategory: 'cat-6',
         productCreateAt: new Date('2026-01-02T10:00:00Z')
     },
@@ -210,7 +210,7 @@ const products = [
         productName: 'Buzlu Karamel Latte',
         productDescription: 'Çift shot espresso, soğuk süt, buz ve karamel aroması',
         productPrice: 125,
-        productImage: '/img/mock/soguk-icecekler.svg',
+        productImage: '/img/menu/buzlu-latte.jpg',
         productCategory: 'cat-6',
         productCreateAt: new Date('2026-01-01T10:00:00Z')
     }
@@ -361,7 +361,7 @@ const Category = {
             _id,
             id: _id,
             categoryName: name,
-            categoryImage: data.categoryImage || '/img/mock/sicak-icecekler.svg',
+            categoryImage: data.categoryImage || '/img/menu/turk-kahvesi.jpg',
             categorySlug: slugify(name, { lower: true, strict: true }),
             categoryCreateAt: new Date()
         };
@@ -412,7 +412,7 @@ const Product = {
             productName: (data.productName || '').trim(),
             productDescription: (data.productDescription || '').trim(),
             productPrice: Number(data.productPrice) || 0,
-            productImage: data.productImage || '/img/mock/sicak-icecekler.svg',
+            productImage: data.productImage || '/img/menu/turk-kahvesi.jpg',
             productCategory: data.productCategory,
             productCreateAt: new Date()
         };

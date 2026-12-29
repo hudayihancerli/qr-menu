@@ -13,7 +13,7 @@ function safeUnlinkUploadedFile(relativePath) {
 
 exports.createCategory = async (req, res) => {
     try {
-        let categoryImage = '/img/mock/sicak-icecekler.svg';
+        let categoryImage = '/img/menu/turk-kahvesi.jpg';
 
         if (req.files && req.files.categoryImage) {
             const date = Date.now();
