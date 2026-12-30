@@ -4,6 +4,33 @@ Node.js, Express ve EJS ile geliştirilmiş kafe/restoran QR menü uygulaması. 
 
 **Canlı Demo (GitHub Pages):** https://hudayihancerli.github.io/qr-menu/
 
+## Özellikler
+
+- **Mobil Odaklı Bistro Arayüzü:** Masaüstü ve tablette `subgrid` hizalı 4:3 kartlar; mobilde yatay bistro kart düzeni
+- **Yapışkan Yatay Kategori Çubuğu:** Tek dokunuşla kategori geçişi ve yatay kaydırma
+- **Anlık Türkçe Arama:** Menüde ürün adı, açıklama ve kategoriye göre canlı filtreleme
+- **1.5 Saniye Basılı Tutarak Paylaşma:** Ürün kartına 1.5 saniye basılı tutunca açılan paylaşım penceresi üzerinden **Linki Kopyala** ve **WhatsApp'ta Paylaş** (doğrudan ürüne kaydıran `#prod-...` bağlantısı ile)
+- **Admin Paneli:** Sayfa altındaki **Admin** bağlantısından (`/login`) erişim; canlı demoda salt okunur, yerelde (`npm start`) tam ekleme/düzenleme/silme
+- **GEO & SEO Uyumlu:** `Restaurant` / `Menu` / `MenuItem` / `BreadcrumbList` JSON-LD yapısal verileri, Open Graph etiketleri, `sitemap.xml`, `robots.txt` ve `llms.txt`
+- **Çift Veri Modu:** `USE_MONGODB = false` ile kurulumsuz mock veri veya `USE_MONGODB = true` ile gerçek MongoDB
+
+## Mobil Ekran Görüntüleri (iPhone 17)
+
+| Menü Görünümü | Basılı Tut & Paylaş (1.5 sn) |
+| :---: | :---: |
+| ![Mobil Menü](docs/screenshots/mobile-menu.png) | ![Ürün Paylaşım Penceresi](docs/screenshots/mobile-share.png) |
+
+| Admin Girişi | Admin Paneli (Salt Okunur Demo) |
+| :---: | :---: |
+| ![Admin Girişi](docs/screenshots/mobile-login.png) | ![Admin Paneli](docs/screenshots/mobile-admin.png) |
+
+## Admin Paneli
+
+- Menü sayfasının en altındaki **Admin** bağlantısına tıklayarak (veya `/login` adresinden) giriş yapabilirsiniz.
+- **Varsayılan Demo Giriş Bilgileri:** `admin` / `admin123`
+- **Canlı Demo (GitHub Pages):** Başkalarının menüyü değiştirmemesi için ekleme, düzenleme ve silme butonları kilitlidir (`disabled`).
+- **Yerel Sunucu (`npm start`):** Kategori ve ürün ekleme, düzenleme ve silme işlemlerinin tamamı aktiftir.
+
 ## Kullanım (Varsayılan Mock Veri Modu)
 
 Veritabanı kurulumuna gerek kalmadan doğrudan çalıştırabilirsiniz:
@@ -14,9 +41,6 @@ npm start
 ```
 
 Uygulama `http://localhost:5000` adresinde açılır.
-
-- **Yönetim paneli girişi:** `http://localhost:5000/login`
-- **Varsayılan mock yönetici:** `admin` / `admin123`
 
 ## Statik Site Üretimi (GitHub Pages)
 
