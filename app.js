@@ -1,4 +1,6 @@
 const express = require('express');
+const fs = require('fs');
+const path = require('path');
 const mongoose = require('mongoose');
 const session = require('express-session');
 const fileUpload = require('express-fileupload');
@@ -64,6 +66,50 @@ app.use(methodOverride('_method', {
 app.use('*', (req, res, next) => {
     userIN = req.session.userID;
     next();
+});
+
+// Real local stats persistence (visits & shares)
+const STATS_FILE = path.join(__dirname, 'data', 'stats.json');
+
+function readStats() {
+    try {
+        if (fs.existsSync(STATS_FILE)) {
+            const parsed = JSON.parse(fs.readFileSync(STATS_FILE, 'utf8'));
+            return {
+                visits: Number(parsed.visits) || 0,
+                shares: Number(parsed.shares) || 0
+            };
+        }
+    } catch {
+        // ignore read error
+    }
+    return { visits: 0, shares: 0 };
+}
+
+function writeStats(stats) {
+    try {
+        fs.writeFileSync(STATS_FILE, JSON.stringify(stats, null, 2), 'utf8');
+    } catch {
+        // ignore write error
+    }
+}
+
+app.get('/api/stats', (req, res) => {
+    res.json(readStats());
+});
+
+app.post('/api/stats/visit', (req, res) => {
+    const stats = readStats();
+    stats.visits += 1;
+    writeStats(stats);
+    res.json(stats);
+});
+
+app.post('/api/stats/share', (req, res) => {
+    const stats = readStats();
+    stats.shares += 1;
+    writeStats(stats);
+    res.json(stats);
 });
 
 // router

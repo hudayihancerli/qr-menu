@@ -232,9 +232,94 @@
 }
 
 .menu-hint {
-    margin: 0 0 1rem;
+    margin: 0 0 0.85rem;
     font-size: 0.82rem;
     color: var(--text-secondary);
+}
+
+.table-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.22rem 0.7rem;
+    border-radius: 999px;
+    background-color: var(--accent);
+    color: #FFFFFF;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.table-badge[hidden] {
+    display: none;
+}
+
+.allergen-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    overflow-x: auto;
+    padding-block-end: 0.95rem;
+    scrollbar-width: none;
+}
+
+.allergen-bar::-webkit-scrollbar {
+    display: none;
+}
+
+.allergen-chip {
+    flex: none;
+    padding: 0.34rem 0.78rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--border-subtle);
+    background-color: var(--bg-surface);
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.allergen-chip:hover {
+    border-color: rgb(200 90 50 / 0.55);
+    color: var(--text-primary);
+}
+
+.allergen-chip[aria-pressed="true"] {
+    background-color: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-strong);
+}
+
+.card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0 1.05rem 0.95rem;
+}
+
+.allergen-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.16rem 0.5rem;
+    border-radius: 999px;
+    background-color: #F4EFE8;
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.allergen-pill.is-veg {
+    background-color: #E7F5EE;
+    border-color: #B7DFCA;
+    color: #1F6E48;
+}
+
+.allergen-pill.is-spicy {
+    background-color: #FDECEA;
+    border-color: #F3C3BE;
+    color: #A82E24;
 }
 
 /* Native Share Dialog */

@@ -13,7 +13,7 @@ function safeUnlinkUploadedFile(relativePath) {
 
 exports.createProduct = async (req, res) => {
     try {
-        let productImage = '/img/menu/turk-kahvesi.jpg';
+        let productImage = '/img/menu/turk-kahvesi.webp';
 
         if (req.files && req.files.productImage) {
             const date = Date.now();

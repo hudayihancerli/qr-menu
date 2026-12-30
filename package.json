@@ -21,6 +21,7 @@
     "express-session": "^1.17.3",
     "method-override": "^3.0.0",
     "mongoose": "^9.14.2",
+    "qrcode-generator": "^2.0.4",
     "slugify": "^1.6.5"
   },
   "devDependencies": {

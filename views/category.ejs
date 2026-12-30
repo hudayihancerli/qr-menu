@@ -10,12 +10,21 @@ const pageTitle = typeof activeCategoryName !== 'undefined' && activeCategoryNam
     ? activeCategoryName
     : (matchedCat ? matchedCat.categoryName : (CategoryInProduct.length > 0 ? CategoryInProduct[0].productCategory.categoryName : 'Kategori'));
 
+const ALLERGEN_LABELS = {
+    gluten: 'Gluten',
+    dairy: 'Süt',
+    egg: 'Yumurta',
+    nuts: 'Kuruyemiş',
+    vegetarian: 'Vejetaryen',
+    spicy: 'Acı'
+};
+
+const toSmallWebp = (imgPath) => imgPath.replace(/\.webp$/, '-260.webp');
+
 const fullTitle = `${pageTitle} — Cafe Menü Dijital QR Menü`;
 const homeUrl = `${origin}${base}/`;
 const pageUrl = currentSlug ? `${origin}${base}/category/${currentSlug}/` : homeUrl;
-const ogImageUrl = matchedCat && matchedCat.categoryImage
-    ? `${origin}${base}${matchedCat.categoryImage}`
-    : `${origin}${base}/img/menu/kahvalti.jpg`;
+const ogImageUrl = `${origin}${base}/img/og-menu.jpg`;
 const pageDescription = `Cafe Menü ${pageTitle} kategorisi: güncel fiyatlar ve taze seçenekler.`;
 
 const jsonLd = {
@@ -77,7 +86,7 @@ const jsonLd = {
 };
 %>
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" dir="ltr">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -86,7 +95,7 @@ const jsonLd = {
     <meta name="description" content="<%= pageDescription %>">
     <link rel="canonical" href="<%= pageUrl %>">
     <link rel="icon" href="<%= base %>/img/favicon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="<%= base %>/img/menu/turk-kahvesi.jpg">
+    <link rel="apple-touch-icon" href="<%= base %>/img/og-menu.jpg">
 
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Cafe Menü">
@@ -105,7 +114,7 @@ const jsonLd = {
     <script type="application/ld+json"><%- JSON.stringify(jsonLd).replace(/</g, '\\u003c') %></script>
     <link rel="stylesheet" href="<%= base %>/style.css">
 </head>
-<body>
+<body data-base="<%= base %>" data-page-type="category" data-active-slug="<%= currentSlug %>">
     <a href="#mainContent" class="skip-link">Ana içeriğe geç</a>
 
     <div class="page-shell">
@@ -114,19 +123,32 @@ const jsonLd = {
                 <a href="<%= base %>/" class="brand-link" aria-label="QR Menü ana sayfa">
                     <img src="<%= base %>/img/logo.svg" alt="Cafe Menü" width="295" height="138">
                 </a>
-                <a class="header-cta" href="tel:+905555555555" aria-label="Bizi arayın: 0555 555 55 55">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-                    </svg>
-                    <span>0555 555 55 55</span>
-                </a>
+                <div class="header-actions">
+                    <select id="langSelect" class="lang-select" aria-label="Dil seçimi">
+                        <option value="tr" selected>TR · Türkçe</option>
+                        <option value="en">EN · English</option>
+                        <option value="de">DE · Deutsch</option>
+                        <option value="ru">RU · Русский</option>
+                        <option value="fa">FA · فارسی</option>
+                        <option value="zh">ZH · 中文</option>
+                        <option value="ko">KO · 한국어</option>
+                        <option value="ja">JA · 日本語</option>
+                        <option value="es">ES · Español</option>
+                    </select>
+                    <a class="header-cta" href="tel:+905555555555" aria-label="Bizi arayın: 0555 555 55 55">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                        </svg>
+                        <span>0555 555 55 55</span>
+                    </a>
+                </div>
             </div>
         </header>
 
         <nav class="category-bar" aria-label="Menü kategorileri">
             <div class="shell-inner">
                 <div class="category-scroller" id="categoryScroller">
-                    <a href="<%= base %>/" class="category-chip">
+                    <a href="<%= base %>/" class="category-chip" data-i18n="allTab">
                         <span>Tümü</span>
                     </a>
                     <% for (let i = 0; i < categorySort.length; i++) {
@@ -135,10 +157,19 @@ const jsonLd = {
                         <a
                             href="<%= base %>/category/<%= categorySort[i].categorySlug %>/"
                             class="category-chip"
+                            data-cat-slug="<%= categorySort[i].categorySlug %>"
                             <%- isActive ? 'aria-current="page"' : '' %>
                         >
-                            <img src="<%= base %><%= categorySort[i].categoryImage %>" alt="" width="24" height="24" loading="<%= i < 2 ? 'eager' : 'lazy' %>">
-                            <span><%= categorySort[i].categoryName %></span>
+                            <img
+                                src="<%= base %><%= toSmallWebp(categorySort[i].categoryImage) %>"
+                                srcset="<%= base %><%= toSmallWebp(categorySort[i].categoryImage) %> 260w, <%= base %><%= categorySort[i].categoryImage %> 500w"
+                                sizes="24px"
+                                alt=""
+                                width="24"
+                                height="24"
+                                loading="<%= i < 2 ? 'eager' : 'lazy' %>"
+                            >
+                            <span class="cat-label"><%= categorySort[i].categoryName %></span>
                         </a>
                     <% } %>
                 </div>
@@ -149,8 +180,9 @@ const jsonLd = {
             <div class="shell-inner">
                 <div class="menu-toolbar">
                     <div class="menu-heading-group">
-                        <h1><%= pageTitle %></h1>
+                        <h1 id="pageMainHeading"><%= pageTitle %></h1>
                         <span class="menu-count" id="productCount" data-total="<%= CategoryInProduct.length %>"><%= CategoryInProduct.length %> ürün</span>
+                        <span class="table-badge" id="tableBadge" hidden></span>
                     </div>
 
                     <div class="menu-search-wrap">
@@ -169,18 +201,31 @@ const jsonLd = {
                     </div>
                 </div>
 
-                <p class="menu-hint">İpucu: Bir ürünü paylaşmak için üzerine <strong>1.5 saniye basılı tutun</strong>.</p>
+                <div class="allergen-bar" id="allergenBar" role="group" aria-label="Alerjen ve diyet filtresi">
+                    <button type="button" class="allergen-chip" data-allergen-filter="all" aria-pressed="true">Tüm Alerjenler</button>
+                    <button type="button" class="allergen-chip" data-allergen-filter="vegetarian" aria-pressed="false">Vejetaryen</button>
+                    <button type="button" class="allergen-chip" data-allergen-filter="no_gluten" aria-pressed="false">Glutensiz</button>
+                    <button type="button" class="allergen-chip" data-allergen-filter="no_dairy" aria-pressed="false">Süt Ürünsüz</button>
+                    <button type="button" class="allergen-chip" data-allergen-filter="no_egg" aria-pressed="false">Yumurtasız</button>
+                    <button type="button" class="allergen-chip" data-allergen-filter="no_nuts" aria-pressed="false">Kuruyemişsiz</button>
+                </div>
+
+                <p class="menu-hint" id="menuHint">İpucu: Bir ürünü paylaşmak için üzerine <strong>1.5 saniye basılı tutun</strong>.</p>
 
                 <% if (CategoryInProduct.length > 0) { %>
                     <section class="products" aria-label="Ürün listesi">
                         <% for (let i = 0; i < CategoryInProduct.length; i++) {
                             const item = CategoryInProduct[i];
                             const catName = item.productCategory && item.productCategory.categoryName ? item.productCategory.categoryName : pageTitle;
+                            const allergens = Array.isArray(item.allergens) ? item.allergens : [];
                             const searchBlob = `${item.productName} ${item.productDescription} ${catName}`;
                         %>
                             <article
                                 class="menu-card"
                                 id="<%= item._id %>"
+                                data-product-id="<%= item._id %>"
+                                data-cat-slug="<%= currentSlug %>"
+                                data-allergens="<%= allergens.join(',') %>"
                                 data-search="<%= searchBlob %>"
                                 data-share-title="<%= item.productName %>"
                                 data-share-price="<%= item.productPrice %>"
@@ -188,6 +233,8 @@ const jsonLd = {
                             >
                                 <img
                                     src="<%= base %><%= item.productImage %>"
+                                    srcset="<%= base %><%= toSmallWebp(item.productImage) %> 260w, <%= base %><%= item.productImage %> 500w"
+                                    sizes="(max-width: 579px) 104px, 280px"
                                     alt="<%= item.productName %>"
                                     width="500"
                                     height="375"
@@ -195,21 +242,24 @@ const jsonLd = {
                                     decoding="async"
                                 >
                                 <header class="card-head">
-                                    <h2><%= item.productName %></h2>
+                                    <h2 class="card-title"><%= item.productName %></h2>
                                     <span class="price-badge"><%= item.productPrice %>₺</span>
                                 </header>
                                 <p class="card-desc"><%= item.productDescription %></p>
                                 <footer class="card-meta">
-                                    <span class="category-tag"><%= catName %></span>
+                                    <span class="category-tag" data-cat-slug="<%= currentSlug %>"><%= catName %></span>
+                                    <% for (const alg of allergens) { %>
+                                        <span class="allergen-pill <%= alg === 'vegetarian' ? 'is-veg' : (alg === 'spicy' ? 'is-spicy' : '') %>" data-allergen-key="<%= alg %>"><%= ALLERGEN_LABELS[alg] || alg %></span>
+                                    <% } %>
                                 </footer>
                             </article>
                         <% } %>
                     </section>
 
                     <div class="empty-state" id="emptySearchState" hidden>
-                        <h2>Aradığınız ürün bulunamadı</h2>
-                        <p>Farklı bir kelime deneyebilir veya tüm menüye göz atabilirsiniz.</p>
-                        <button type="button" class="btn-primary" id="clearSearchBtn">Aramayı Temizle</button>
+                        <h2 id="emptySearchTitle">Aradığınız ürün bulunamadı</h2>
+                        <p id="emptySearchDesc">Farklı bir kelime deneyebilir veya filtreleri temizleyebilirsiniz.</p>
+                        <button type="button" class="btn-primary" id="clearSearchBtn">Filtreleri Temizle</button>
                     </div>
                 <% } else { %>
                     <div class="empty-state">
@@ -251,7 +301,7 @@ const jsonLd = {
         <footer class="site-footer">
             <div class="shell-inner site-footer-inner">
                 <div class="footer-contact">
-                    <p class="footer-label">Bize ulaşın</p>
+                    <p class="footer-label" id="footerContactLabel">Bize ulaşın</p>
                     <a class="footer-tel" href="tel:+905555555555">0555 555 55 55</a>
                     <a class="footer-social" href="<%= base %>/" aria-label="Instagram">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -263,18 +313,19 @@ const jsonLd = {
                     </a>
                 </div>
                 <div class="footer-credit">
-                    <span>Güncelleme: <time datetime="<%= updatedIso %>">30 Aralık 2026</time></span>
+                    <span><span id="footerUpdatedLabel">Güncelleme:</span> <time datetime="<%= updatedIso %>">30 Aralık 2026</time></span>
                     <span>·</span>
                     <a href="mailto:m.hudayihancerli@gmail.com" title="Programlayan">hudayihancerli</a>
                     <span>·</span>
                     <p><%= dateYear %></p>
                     <span>·</span>
-                    <a href="<%= base %>/login/" class="footer-admin-link">Admin</a>
+                    <a href="<%= base %>/login/" class="footer-admin-link" id="footerAdminLink">Admin</a>
                 </div>
             </div>
         </footer>
     </div>
 
+    <script src="<%= base %>/i18n.js"></script>
     <script src="<%= base %>/style.js"></script>
 </body>
 </html>

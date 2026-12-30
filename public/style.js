@@ -1,4 +1,27 @@
 (() => {
+    const STATS_NS = 'hudayihancerli-qrmenu';
+    const isLocalHost =
+        window.location.hostname === 'localhost' ||
+        window.location.hostname === '127.0.0.1';
+
+    function trackMetric(metric) {
+        if (isLocalHost) {
+            fetch(`/api/stats/${metric}`, { method: 'POST' }).catch(() => {});
+        } else {
+            fetch(`https://abacus.jasoncameron.dev/hit/${STATS_NS}/${metric}`).catch(() => {});
+        }
+    }
+
+    // Track real menu visit once per browser session
+    try {
+        if (!sessionStorage.getItem('qrmenu_visit_counted')) {
+            sessionStorage.setItem('qrmenu_visit_counted', '1');
+            trackMetric('visits');
+        }
+    } catch {
+        trackMetric('visits');
+    }
+
     // 1. Scroll active category chip into view inside horizontal scroller
     const scroller = document.getElementById('categoryScroller');
     if (scroller) {
@@ -7,7 +30,6 @@
             activeChip.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'auto' });
         }
 
-        // Scroll-edge fade fallback for browsers without scroll-driven animations
         if (typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && !CSS.supports('animation-timeline', 'scroll()')) {
             const first = scroller.firstElementChild;
             const last = scroller.lastElementChild;
@@ -31,47 +53,235 @@
         }
     }
 
-    // 2. Instant Turkish-aware client-side search filter
+    // 2. Search + Allergen Filter + 9-Language i18n + Table Badge (?masa=N)
     const searchInput = document.getElementById('menuSearch');
     const cards = Array.from(document.querySelectorAll('.menu-card'));
     const countEl = document.getElementById('productCount');
     const emptyEl = document.getElementById('emptySearchState');
     const clearBtn = document.getElementById('clearSearchBtn');
+    const allergenBtns = Array.from(document.querySelectorAll('[data-allergen-filter]'));
+    const langSelect = document.getElementById('langSelect');
+    const tableBadge = document.getElementById('tableBadge');
 
-    if (searchInput && cards.length > 0) {
+    const urlParams = new URLSearchParams(window.location.search);
+    const tableParam = (urlParams.get('masa') || '').trim();
+    let activeAllergen = 'all';
+    let currentLang = 'tr';
+
+    const dict = window.QR_MENU_I18N || {};
+    const getT = () => dict[currentLang] || dict.tr || {};
+
+    const applyFilters = () => {
+        if (!cards.length) return;
+        const t = getT();
         const total = countEl ? Number(countEl.dataset.total || cards.length) : cards.length;
+        const query = searchInput ? searchInput.value.trim().toLocaleLowerCase(currentLang) : '';
+        let visible = 0;
 
-        const applyFilter = () => {
-            const query = searchInput.value.trim().toLocaleLowerCase('tr-TR');
-            let visible = 0;
+        for (const card of cards) {
+            const haystack = (card.dataset.search || card.textContent || '').toLocaleLowerCase(currentLang);
+            const matchSearch = !query || haystack.includes(query);
 
-            for (const card of cards) {
-                const haystack = (card.dataset.search || card.textContent || '').toLocaleLowerCase('tr-TR');
-                const match = !query || haystack.includes(query);
-                card.hidden = !match;
-                if (match) visible += 1;
+            const algList = (card.dataset.allergens || '').split(',').filter(Boolean);
+            let matchAllergen = true;
+            if (activeAllergen === 'vegetarian') {
+                matchAllergen = algList.includes('vegetarian');
+            } else if (activeAllergen.startsWith('no_')) {
+                const excluded = activeAllergen.slice(3);
+                matchAllergen = !algList.includes(excluded);
             }
 
-            if (countEl) {
-                countEl.textContent = query ? `${visible} / ${total} ürün` : `${total} ürün`;
-            }
-            if (emptyEl) {
-                emptyEl.hidden = visible > 0;
-            }
-        };
-
-        searchInput.addEventListener('input', applyFilter);
-
-        if (clearBtn) {
-            clearBtn.addEventListener('click', () => {
-                searchInput.value = '';
-                applyFilter();
-                searchInput.focus();
-            });
+            const show = matchSearch && matchAllergen;
+            card.hidden = !show;
+            if (show) visible += 1;
         }
+
+        if (countEl) {
+            const unit = t.productWord || 'ürün';
+            countEl.textContent = (query || activeAllergen !== 'all') ? `${visible} / ${total} ${unit}` : `${total} ${unit}`;
+        }
+        if (emptyEl) {
+            emptyEl.hidden = visible > 0;
+        }
+    };
+
+    const updateTableBadge = () => {
+        if (!tableBadge) return;
+        if (tableParam) {
+            const t = getT();
+            tableBadge.textContent = `${t.tablePrefix || 'Masa'} ${tableParam}`;
+            tableBadge.hidden = false;
+        } else {
+            tableBadge.hidden = true;
+        }
+    };
+
+    // Preserve ?masa=N across category navigation links
+    if (tableParam) {
+        document.querySelectorAll('.category-chip').forEach((link) => {
+            try {
+                const u = new URL(link.href, window.location.href);
+                u.searchParams.set('masa', tableParam);
+                link.href = u.toString();
+            } catch {
+                // ignore
+            }
+        });
     }
 
-    // 3. Long-press (2 seconds) product share dialog (Copy Link + WhatsApp)
+    const applyLanguage = (langCode) => {
+        currentLang = dict[langCode] ? langCode : 'tr';
+        const t = getT();
+
+        try {
+            localStorage.setItem('qrmenu_lang', currentLang);
+        } catch {
+            // ignore
+        }
+
+        if (langSelect) langSelect.value = currentLang;
+        document.documentElement.lang = currentLang;
+        document.documentElement.dir = t.dir || 'ltr';
+
+        const pageType = document.body.dataset.pageType || 'index';
+        const activeSlug = document.body.dataset.activeSlug || '';
+
+        const allTabSpan = document.querySelector('[data-i18n="allTab"] span');
+        if (allTabSpan && t.allTab) allTabSpan.textContent = t.allTab;
+
+        document.querySelectorAll('.category-chip[data-cat-slug]').forEach((chip) => {
+            const slug = chip.dataset.catSlug;
+            const span = chip.querySelector('.cat-label');
+            if (span && t.categories && t.categories[slug]) {
+                span.textContent = t.categories[slug];
+            }
+        });
+
+        const heading = document.getElementById('pageMainHeading');
+        if (heading) {
+            if (pageType === 'index' && t.allHeading) {
+                heading.textContent = t.allHeading;
+            } else if (pageType === 'category' && activeSlug && t.categories && t.categories[activeSlug]) {
+                heading.textContent = t.categories[activeSlug];
+            }
+        }
+
+        if (searchInput) {
+            const ph = pageType === 'category' ? t.searchPlaceholderCat : t.searchPlaceholder;
+            if (ph) {
+                searchInput.placeholder = ph;
+                searchInput.setAttribute('aria-label', ph);
+            }
+        }
+
+        const hintEl = document.getElementById('menuHint');
+        if (hintEl && t.hintPrefix) {
+            hintEl.textContent = '';
+            hintEl.append(document.createTextNode(t.hintPrefix + ' '));
+            const strong = document.createElement('strong');
+            strong.textContent = t.hintStrong;
+            hintEl.append(strong, document.createTextNode(t.hintSuffix || ''));
+        }
+
+        allergenBtns.forEach((btn) => {
+            const key = btn.dataset.allergenFilter;
+            if (t.filters && t.filters[key]) {
+                btn.textContent = t.filters[key];
+            }
+        });
+
+        for (const card of cards) {
+            const pid = card.dataset.productId;
+            const catSlug = card.dataset.catSlug;
+            const translatedProd = t.products && t.products[pid];
+            const translatedCat = t.categories && t.categories[catSlug];
+
+            if (translatedProd) {
+                const titleEl = card.querySelector('.card-title');
+                const descEl = card.querySelector('.card-desc');
+                const imgEl = card.querySelector('img');
+                if (titleEl) titleEl.textContent = translatedProd[0];
+                if (descEl) descEl.textContent = translatedProd[1];
+                if (imgEl) imgEl.alt = translatedProd[0];
+                card.dataset.shareTitle = translatedProd[0];
+            }
+
+            if (translatedCat) {
+                const catTag = card.querySelector('.category-tag');
+                if (catTag) catTag.textContent = translatedCat;
+            }
+
+            card.querySelectorAll('[data-allergen-key]').forEach((pill) => {
+                const aKey = pill.dataset.allergenKey;
+                if (t.allergens && t.allergens[aKey]) {
+                    pill.textContent = t.allergens[aKey];
+                }
+            });
+
+            const pName = translatedProd ? translatedProd[0] : (card.dataset.shareTitle || '');
+            const pDesc = translatedProd ? translatedProd[1] : '';
+            const cName = translatedCat || '';
+            card.dataset.search = `${pName} ${pDesc} ${cName}`;
+        }
+
+        const emptyTitle = document.getElementById('emptySearchTitle');
+        const emptyDesc = document.getElementById('emptySearchDesc');
+        if (emptyTitle && t.emptySearchTitle) emptyTitle.textContent = t.emptySearchTitle;
+        if (emptyDesc && t.emptySearchDesc) emptyDesc.textContent = t.emptySearchDesc;
+        if (clearBtn && t.clearFilters) clearBtn.textContent = t.clearFilters;
+
+        const copyBtnEl = document.getElementById('copyShareLinkBtn');
+        const waBtnEl = document.getElementById('whatsappShareLink');
+        if (copyBtnEl && t.copyLink) copyBtnEl.textContent = t.copyLink;
+        if (waBtnEl && t.shareWa) waBtnEl.textContent = t.shareWa;
+
+        const footerContact = document.getElementById('footerContactLabel');
+        const footerUpdated = document.getElementById('footerUpdatedLabel');
+        const footerAdmin = document.getElementById('footerAdminLink');
+        if (footerContact && t.contactLabel) footerContact.textContent = t.contactLabel;
+        if (footerUpdated && t.updatedLabel) footerUpdated.textContent = t.updatedLabel;
+        if (footerAdmin && t.adminLink) footerAdmin.textContent = t.adminLink;
+
+        updateTableBadge();
+        applyFilters();
+    };
+
+    if (searchInput) {
+        searchInput.addEventListener('input', applyFilters);
+    }
+
+    allergenBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            activeAllergen = btn.dataset.allergenFilter || 'all';
+            allergenBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+            applyFilters();
+        });
+    });
+
+    if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+            if (searchInput) searchInput.value = '';
+            activeAllergen = 'all';
+            allergenBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.allergenFilter === 'all')));
+            applyFilters();
+            if (searchInput) searchInput.focus();
+        });
+    }
+
+    if (langSelect) {
+        langSelect.addEventListener('change', () => applyLanguage(langSelect.value));
+    }
+
+    // Initialize language (URL ?lang= > localStorage > Turkish default)
+    let savedLang = 'tr';
+    try {
+        savedLang = urlParams.get('lang') || localStorage.getItem('qrmenu_lang') || 'tr';
+    } catch {
+        savedLang = urlParams.get('lang') || 'tr';
+    }
+    applyLanguage(dict[savedLang] ? savedLang : 'tr');
+
+    // 3. Long-press (1.5 seconds) product share dialog (Copy Link + WhatsApp + real share stats)
     const shareDialog = document.getElementById('shareDialog');
     const shareTitleEl = document.getElementById('shareDialogTitle');
     const shareSubEl = document.getElementById('shareDialogSub');
@@ -119,13 +329,17 @@
         };
 
         const openShareForCard = (card) => {
+            const t = getT();
             const title = card.dataset.shareTitle || 'Menü Ürünü';
             const price = card.dataset.sharePrice ? `${card.dataset.sharePrice}₺` : '';
             const relUrl = card.dataset.shareUrl || `#${card.id || ''}`;
             const fullUrl = new URL(relUrl, window.location.href).href;
 
             if (shareTitleEl) shareTitleEl.textContent = title;
-            if (shareSubEl) shareSubEl.textContent = price ? `${price} · Bağlantıyı kopyalayın veya WhatsApp'tan gönderin` : 'Bağlantıyı kopyalayın veya WhatsApp\'tan gönderin';
+            if (shareSubEl) {
+                const sub = t.shareSub || 'Bağlantıyı kopyalayın veya WhatsApp\'tan gönderin';
+                shareSubEl.textContent = price ? `${price} · ${sub}` : sub;
+            }
             if (shareLinkInput) shareLinkInput.value = fullUrl;
             if (copyStatusEl) copyStatusEl.textContent = '';
 
@@ -194,7 +408,6 @@
             shareCloseBtn.addEventListener('click', () => shareDialog.close());
         }
 
-        // Click outside to close only when a fresh pointerdown started outside after dialog opened
         const isOutside = (e) => {
             const r = shareDialog.getBoundingClientRect();
             return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
@@ -221,6 +434,7 @@
         if (copyBtn && shareLinkInput) {
             let statusTimer = null;
             copyBtn.addEventListener('click', async () => {
+                const t = getT();
                 const text = shareLinkInput.value;
                 if (!text) return;
 
@@ -236,14 +450,26 @@
                     ok = legacyCopy(text);
                 }
 
+                if (ok) {
+                    trackMetric('shares');
+                }
+
                 if (copyStatusEl) {
                     clearTimeout(statusTimer);
-                    copyStatusEl.textContent = ok ? 'Link kopyalandı!' : 'Kopyalanamadı, lütfen bağlantıyı seçip kopyalayın.';
+                    copyStatusEl.textContent = ok
+                        ? (t.copied || 'Link kopyalandı!')
+                        : (t.copyFailed || 'Kopyalanamadı, lütfen bağlantıyı seçip kopyalayın.');
                     copyStatusEl.style.color = ok ? '#1F7A4D' : '#B9382C';
                     statusTimer = setTimeout(() => {
                         copyStatusEl.textContent = '';
                     }, 2500);
                 }
+            });
+        }
+
+        if (waLink) {
+            waLink.addEventListener('click', () => {
+                trackMetric('shares');
             });
         }
     }
