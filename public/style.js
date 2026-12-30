@@ -99,12 +99,13 @@
     }
 
     if (shareDialog && cards.length > 0) {
-        const HOLD_DURATION_MS = 2000;
+        const HOLD_DURATION_MS = 1500;
         let holdTimer = null;
         let activeCard = null;
         let startX = 0;
         let startY = 0;
-        let suppressContextUntil = 0;
+        let suppressUntil = 0;
+        let pressedOutside = false;
 
         const cancelHold = () => {
             if (holdTimer) {
@@ -137,6 +138,7 @@
                 navigator.vibrate(40);
             }
 
+            pressedOutside = false;
             if (typeof shareDialog.showModal === 'function') {
                 shareDialog.showModal();
             } else {
@@ -155,7 +157,7 @@
 
                 holdTimer = setTimeout(() => {
                     const target = activeCard;
-                    suppressContextUntil = Date.now() + 600;
+                    suppressUntil = Date.now() + 700;
                     cancelHold();
                     if (target) openShareForCard(target);
                 }, HOLD_DURATION_MS);
@@ -163,39 +165,58 @@
 
             card.addEventListener('pointermove', (e) => {
                 if (!activeCard) return;
-                if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10) {
+                if (Math.hypot(e.clientX - startX, e.clientY - startY) > 12) {
                     cancelHold();
                 }
             });
 
             card.addEventListener('pointerup', cancelHold);
             card.addEventListener('pointercancel', cancelHold);
-            card.addEventListener('pointerleave', cancelHold);
             card.addEventListener('contextmenu', (e) => {
-                if (Date.now() < suppressContextUntil || activeCard) {
+                if (Date.now() < suppressUntil || activeCard) {
                     e.preventDefault();
                 }
             });
         }
 
+        document.addEventListener(
+            'click',
+            (e) => {
+                if (Date.now() < suppressUntil) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+            },
+            true
+        );
+
         if (shareCloseBtn) {
             shareCloseBtn.addEventListener('click', () => shareDialog.close());
         }
 
-        // Light-dismiss fallback for browsers without <dialog closedby="any">
-        if (!('closedBy' in HTMLDialogElement.prototype)) {
-            const isOutside = (e) => {
-                const r = shareDialog.getBoundingClientRect();
-                return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-            };
-            let pressedOutside = false;
-            shareDialog.addEventListener('pointerdown', (e) => {
-                pressedOutside = isOutside(e);
-            });
-            shareDialog.addEventListener('pointerup', (e) => {
-                if (pressedOutside && isOutside(e)) shareDialog.close();
-            });
-        }
+        // Click outside to close only when a fresh pointerdown started outside after dialog opened
+        const isOutside = (e) => {
+            const r = shareDialog.getBoundingClientRect();
+            return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        shareDialog.addEventListener('pointerdown', (e) => {
+            if (Date.now() < suppressUntil) {
+                pressedOutside = false;
+                return;
+            }
+            pressedOutside = isOutside(e);
+        });
+        shareDialog.addEventListener('pointerup', (e) => {
+            if (Date.now() < suppressUntil) {
+                pressedOutside = false;
+                return;
+            }
+            if (pressedOutside && isOutside(e)) {
+                pressedOutside = false;
+                shareDialog.close();
+            }
+            pressedOutside = false;
+        });
 
         if (copyBtn && shareLinkInput) {
             let statusTimer = null;
