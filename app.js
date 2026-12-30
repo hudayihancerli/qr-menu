@@ -3,7 +3,8 @@ const mongoose = require('mongoose');
 const session = require('express-session');
 const fileUpload = require('express-fileupload');
 const methodOverride = require('method-override');
-const MongoStore = require('connect-mongo');
+const MongoStoreModule = require('connect-mongo');
+const MongoStore = MongoStoreModule.default || MongoStoreModule;
 
 global.userIN = null;
 

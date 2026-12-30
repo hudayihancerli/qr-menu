@@ -21,12 +21,13 @@ const CategorySchema = new Schema({
     }
 });
 
-CategorySchema.pre('validate', function (next) {
-    this.categorySlug = slugify(this.categoryName, {
-        lower: true,
-        strict: true
-    });
-    next();
+CategorySchema.pre('validate', function () {
+    if (this.categoryName) {
+        this.categorySlug = slugify(this.categoryName, {
+            lower: true,
+            strict: true
+        });
+    }
 });
 
 const MongooseCategory = mongoose.model('Category', CategorySchema);
