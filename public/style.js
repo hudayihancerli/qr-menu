@@ -71,7 +71,173 @@
         }
     }
 
-    // 3. Floating back-to-top button
+    // 3. Long-press (2 seconds) product share dialog (Copy Link + WhatsApp)
+    const shareDialog = document.getElementById('shareDialog');
+    const shareTitleEl = document.getElementById('shareDialogTitle');
+    const shareSubEl = document.getElementById('shareDialogSub');
+    const shareLinkInput = document.getElementById('shareLinkInput');
+    const copyBtn = document.getElementById('copyShareLinkBtn');
+    const waLink = document.getElementById('whatsappShareLink');
+    const copyStatusEl = document.getElementById('shareCopyStatus');
+    const shareCloseBtn = document.getElementById('shareCloseBtn');
+
+    function legacyCopy(text) {
+        const previousFocus = document.activeElement;
+        const field = Object.assign(document.createElement('textarea'), { value: text });
+        field.setAttribute('readonly', '');
+        field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+        document.body.append(field);
+        field.select();
+        try {
+            return document.execCommand('copy');
+        } finally {
+            field.remove();
+            if (previousFocus && typeof previousFocus.focus === 'function') {
+                previousFocus.focus({ preventScroll: true });
+            }
+        }
+    }
+
+    if (shareDialog && cards.length > 0) {
+        const HOLD_DURATION_MS = 2000;
+        let holdTimer = null;
+        let activeCard = null;
+        let startX = 0;
+        let startY = 0;
+        let suppressContextUntil = 0;
+
+        const cancelHold = () => {
+            if (holdTimer) {
+                clearTimeout(holdTimer);
+                holdTimer = null;
+            }
+            if (activeCard) {
+                activeCard.classList.remove('is-holding');
+                activeCard = null;
+            }
+        };
+
+        const openShareForCard = (card) => {
+            const title = card.dataset.shareTitle || 'Menü Ürünü';
+            const price = card.dataset.sharePrice ? `${card.dataset.sharePrice}₺` : '';
+            const relUrl = card.dataset.shareUrl || `#${card.id || ''}`;
+            const fullUrl = new URL(relUrl, window.location.href).href;
+
+            if (shareTitleEl) shareTitleEl.textContent = title;
+            if (shareSubEl) shareSubEl.textContent = price ? `${price} · Bağlantıyı kopyalayın veya WhatsApp'tan gönderin` : 'Bağlantıyı kopyalayın veya WhatsApp\'tan gönderin';
+            if (shareLinkInput) shareLinkInput.value = fullUrl;
+            if (copyStatusEl) copyStatusEl.textContent = '';
+
+            if (waLink) {
+                const waText = price ? `${title} (${price}) - Cafe Menü: ${fullUrl}` : `${title} - Cafe Menü: ${fullUrl}`;
+                waLink.href = `https://wa.me/?text=${encodeURIComponent(waText)}`;
+            }
+
+            if (typeof navigator.vibrate === 'function') {
+                navigator.vibrate(40);
+            }
+
+            if (typeof shareDialog.showModal === 'function') {
+                shareDialog.showModal();
+            } else {
+                shareDialog.setAttribute('open', '');
+            }
+        };
+
+        for (const card of cards) {
+            card.addEventListener('pointerdown', (e) => {
+                if (e.button !== 0 && e.pointerType === 'mouse') return;
+                cancelHold();
+                activeCard = card;
+                startX = e.clientX;
+                startY = e.clientY;
+                card.classList.add('is-holding');
+
+                holdTimer = setTimeout(() => {
+                    const target = activeCard;
+                    suppressContextUntil = Date.now() + 600;
+                    cancelHold();
+                    if (target) openShareForCard(target);
+                }, HOLD_DURATION_MS);
+            });
+
+            card.addEventListener('pointermove', (e) => {
+                if (!activeCard) return;
+                if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10) {
+                    cancelHold();
+                }
+            });
+
+            card.addEventListener('pointerup', cancelHold);
+            card.addEventListener('pointercancel', cancelHold);
+            card.addEventListener('pointerleave', cancelHold);
+            card.addEventListener('contextmenu', (e) => {
+                if (Date.now() < suppressContextUntil || activeCard) {
+                    e.preventDefault();
+                }
+            });
+        }
+
+        if (shareCloseBtn) {
+            shareCloseBtn.addEventListener('click', () => shareDialog.close());
+        }
+
+        // Light-dismiss fallback for browsers without <dialog closedby="any">
+        if (!('closedBy' in HTMLDialogElement.prototype)) {
+            const isOutside = (e) => {
+                const r = shareDialog.getBoundingClientRect();
+                return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+            };
+            let pressedOutside = false;
+            shareDialog.addEventListener('pointerdown', (e) => {
+                pressedOutside = isOutside(e);
+            });
+            shareDialog.addEventListener('pointerup', (e) => {
+                if (pressedOutside && isOutside(e)) shareDialog.close();
+            });
+        }
+
+        if (copyBtn && shareLinkInput) {
+            let statusTimer = null;
+            copyBtn.addEventListener('click', async () => {
+                const text = shareLinkInput.value;
+                if (!text) return;
+
+                let ok = false;
+                try {
+                    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                        await navigator.clipboard.writeText(text);
+                        ok = true;
+                    } else {
+                        ok = legacyCopy(text);
+                    }
+                } catch {
+                    ok = legacyCopy(text);
+                }
+
+                if (copyStatusEl) {
+                    clearTimeout(statusTimer);
+                    copyStatusEl.textContent = ok ? 'Link kopyalandı!' : 'Kopyalanamadı, lütfen bağlantıyı seçip kopyalayın.';
+                    copyStatusEl.style.color = ok ? '#1F7A4D' : '#B9382C';
+                    statusTimer = setTimeout(() => {
+                        copyStatusEl.textContent = '';
+                    }, 2500);
+                }
+            });
+        }
+    }
+
+    // Highlight shared product when opened via #prod-... hash
+    if (window.location.hash && window.location.hash.length > 1) {
+        const target = document.getElementById(window.location.hash.slice(1));
+        if (target && target.classList.contains('menu-card')) {
+            target.classList.add('is-highlighted');
+            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => target.classList.remove('is-highlighted'), 2800);
+        }
+    }
+
+    // 4. Floating back-to-top button
     const topBtn = document.getElementById('myBtn');
     if (topBtn) {
         const toggleTopBtn = () => {

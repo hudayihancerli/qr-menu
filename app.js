@@ -37,6 +37,8 @@ if (USE_MONGODB) {
 // template engine
 app.set('view engine', 'ejs');
 app.locals.basePath = '';
+app.locals.siteOrigin = process.env.SITE_ORIGIN || 'https://hudayihancerli.github.io';
+app.locals.lastUpdated = '2026-12-30';
 
 // middlewares
 app.use(express.static('public'));

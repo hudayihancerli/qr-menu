@@ -87,6 +87,7 @@
 }
 
 .menu-card {
+    position: relative;
     grid-row: span 4;
     display: grid;
     grid-template-rows: auto auto 1fr auto;
@@ -97,7 +98,40 @@
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-card);
     overflow: clip;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
     transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.menu-card::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-end: 0;
+    inline-size: 100%;
+    block-size: 4px;
+    background-color: var(--accent);
+    transform-origin: left center;
+    transform: scaleX(0);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.menu-card.is-holding {
+    transform: scale(0.985);
+    border-color: var(--accent);
+}
+
+.menu-card.is-holding::after {
+    opacity: 1;
+    transform: scaleX(1);
+    transition: transform 2s linear, opacity 0.12s ease;
+}
+
+.menu-card.is-highlighted {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgb(200 90 50 / 0.22), var(--shadow-card-hover);
 }
 
 .menu-card[hidden] {
@@ -195,6 +229,140 @@
     margin: 0 0 1.25rem;
     color: var(--text-secondary);
     font-size: 0.925rem;
+}
+
+.menu-hint {
+    margin: 0 0 1rem;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+}
+
+/* Native Share Dialog */
+.share-dialog {
+    inline-size: min(92vw, 420px);
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    box-shadow: 0 24px 48px rgb(28 22 19 / 0.28);
+}
+
+dialog.share-dialog:modal {
+    overscroll-behavior: contain;
+}
+
+dialog.share-dialog::backdrop {
+    background-color: rgb(28 22 19 / 0.55);
+    backdrop-filter: blur(4px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
+
+.share-dialog-inner {
+    padding: 1.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.share-dialog-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.share-dialog-head h2 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.share-dialog-sub {
+    margin: 0.2rem 0 0;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+.share-close-btn {
+    flex: none;
+    inline-size: 34px;
+    block-size: 34px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+}
+
+.share-close-btn:hover {
+    background-color: var(--bg-subtle);
+}
+
+.share-link-input {
+    inline-size: 100%;
+    padding: 0.6rem 0.8rem;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border-subtle);
+    background-color: var(--bg-page);
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+}
+
+.share-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+
+.share-btn {
+    flex: 1 1 150px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.7rem 1rem;
+    border-radius: 999px;
+    border: 1.5px solid transparent;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.share-btn-copy {
+    background-color: var(--bg-header);
+    color: var(--text-on-dark);
+}
+
+.share-btn-copy:hover {
+    background-color: var(--accent);
+}
+
+.share-btn-wa {
+    background-color: #1F7A4D;
+    color: #FFFFFF;
+}
+
+.share-btn-wa:hover {
+    background-color: #165C39;
+}
+
+.share-copy-status {
+    min-block-size: 1.25em;
+    margin: 0;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #1F7A4D;
+    text-align: center;
 }
 
 /* Compact horizontal bistro cards on mobile screens */

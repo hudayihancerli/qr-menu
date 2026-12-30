@@ -17,8 +17,20 @@ function normalizeBasePath(value) {
     return base.replace(/\/+$/, '');
 }
 
+function buildSitemapXml(urls, lastmod) {
+    const entries = urls
+        .map(
+            (loc) =>
+                `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n  </url>`
+        )
+        .join('\n');
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`;
+}
+
 async function buildStaticSite() {
     const basePath = normalizeBasePath(process.env.BASE_PATH);
+    const siteOrigin = (process.env.SITE_ORIGIN || 'https://hudayihancerli.github.io').replace(/\/+$/, '');
+    const lastUpdated = '2026-12-30';
     const dateYear = new Date().getFullYear();
 
     fs.rmSync(DIST_DIR, { recursive: true, force: true });
@@ -31,11 +43,15 @@ async function buildStaticSite() {
 
     const indexHtml = await ejs.renderFile(path.join(VIEWS_DIR, 'index.ejs'), {
         basePath,
+        siteOrigin,
+        lastUpdated,
         categorySort: categories,
         product: products,
         dateYear
     });
     fs.writeFileSync(path.join(DIST_DIR, 'index.html'), indexHtml, 'utf8');
+
+    const sitemapUrls = [`${siteOrigin}${basePath}/`];
 
     for (const cat of categories) {
         const categoryProducts = products.filter(
@@ -46,6 +62,8 @@ async function buildStaticSite() {
 
         const categoryHtml = await ejs.renderFile(path.join(VIEWS_DIR, 'category.ejs'), {
             basePath,
+            siteOrigin,
+            lastUpdated,
             categorySort: categories,
             CategoryInProduct: categoryProducts,
             dateYear,
@@ -53,6 +71,7 @@ async function buildStaticSite() {
             activeCategoryName: cat.categoryName
         });
         fs.writeFileSync(path.join(categoryDir, 'index.html'), categoryHtml, 'utf8');
+        sitemapUrls.push(`${siteOrigin}${basePath}/category/${cat.categorySlug}/`);
     }
 
     const loginDir = path.join(DIST_DIR, 'login');
@@ -80,6 +99,28 @@ async function buildStaticSite() {
         basePath
     });
     fs.writeFileSync(path.join(DIST_DIR, '404.html'), notFoundHtml, 'utf8');
+
+    // GEO & crawler metadata inside dist/
+    fs.writeFileSync(path.join(DIST_DIR, 'sitemap.xml'), buildSitemapXml(sitemapUrls, lastUpdated), 'utf8');
+    fs.writeFileSync(
+        path.join(DIST_DIR, 'robots.txt'),
+        `User-agent: *\nAllow: /\nDisallow: ${basePath}/admin/\nDisallow: ${basePath}/login/\n\nSitemap: ${siteOrigin}${basePath}/sitemap.xml\n`,
+        'utf8'
+    );
+    const llmsLines = [
+        '# Cafe Menü — Dijital QR Menü',
+        '',
+        'Cafe Menü, kafe ve restoran ürünleri için Türkçe dijital QR menü uygulamasıdır.',
+        `Son güncelleme: ${lastUpdated}`,
+        '',
+        '## Ana Sayfalar',
+        `- [Tüm Ürünler](${siteOrigin}${basePath}/): ${products.length} ürün ve ${categories.length} kategori`,
+        ...categories.map(
+            (cat) => `- [${cat.categoryName}](${siteOrigin}${basePath}/category/${cat.categorySlug}/)`
+        ),
+        ''
+    ];
+    fs.writeFileSync(path.join(DIST_DIR, 'llms.txt'), llmsLines.join('\n'), 'utf8');
 
     console.log(
         `Statik site oluşturuldu -> dist/ (basePath="${basePath}", ${categories.length} kategori, ${products.length} ürün)`

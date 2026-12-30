@@ -1,19 +1,112 @@
-<% const base = typeof basePath !== 'undefined' ? basePath : ''; %>
+<%
+const base = typeof basePath !== 'undefined' ? basePath : '';
+const origin = typeof siteOrigin !== 'undefined' ? siteOrigin : 'https://hudayihancerli.github.io';
+const updatedIso = typeof lastUpdated !== 'undefined' ? lastUpdated : '2026-12-30';
+const pageUrl = `${origin}${base}/`;
+const ogImageUrl = `${origin}${base}/img/menu/kahvalti.jpg`;
+const pageTitle = 'Cafe Menü — Dijital QR Menü, Kahvaltı, Yemek ve İçecekler';
+const pageDescription = 'Cafe Menü dijital QR menü: serpme köy kahvaltısı, ızgara köfte, burger, tatlılar ve sıcak-soğuk içecek çeşitleri ile güncel fiyatlar.';
+
+const menuSections = categorySort.map((cat) => {
+    const items = product.filter((p) => p.productCategory && String(p.productCategory._id) === String(cat._id));
+    return {
+        '@type': 'MenuSection',
+        name: cat.categoryName,
+        url: `${origin}${base}/category/${cat.categorySlug}/`,
+        hasMenuItem: items.map((item) => ({
+            '@type': 'MenuItem',
+            name: item.productName,
+            description: item.productDescription,
+            image: `${origin}${base}${item.productImage}`,
+            offers: {
+                '@type': 'Offer',
+                price: Number(item.productPrice),
+                priceCurrency: 'TRY',
+                availability: 'https://schema.org/InStock'
+            }
+        }))
+    };
+});
+
+const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+        {
+            '@type': 'WebSite',
+            '@id': `${pageUrl}#website`,
+            name: 'Cafe Menü',
+            url: pageUrl,
+            inLanguage: 'tr'
+        },
+        {
+            '@type': 'Restaurant',
+            '@id': `${pageUrl}#restaurant`,
+            name: 'Cafe Menü',
+            url: pageUrl,
+            image: ogImageUrl,
+            telephone: '+905555555555',
+            email: 'm.hudayihancerli@gmail.com',
+            servesCuisine: ['Türk Mutfağı', 'Kafe', 'Tatlı'],
+            priceRange: '₺₺',
+            hasMenu: {
+                '@type': 'Menu',
+                name: 'Cafe Menü Dijital QR Menü',
+                url: pageUrl,
+                hasMenuSection: menuSections
+            }
+        },
+        {
+            '@type': 'WebPage',
+            '@id': `${pageUrl}#webpage`,
+            url: pageUrl,
+            name: pageTitle,
+            description: pageDescription,
+            inLanguage: 'tr',
+            isPartOf: { '@id': `${pageUrl}#website` },
+            about: { '@id': `${pageUrl}#restaurant` },
+            datePublished: '2026-12-29',
+            dateModified: updatedIso
+        }
+    ]
+};
+%>
 <!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QR Menü</title>
+    <title><%= pageTitle %></title>
+    <meta name="description" content="<%= pageDescription %>">
+    <link rel="canonical" href="<%= pageUrl %>">
+    <link rel="icon" href="<%= base %>/img/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="<%= base %>/img/menu/turk-kahvesi.jpg">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Cafe Menü">
+    <meta property="og:title" content="<%= pageTitle %>">
+    <meta property="og:description" content="<%= pageDescription %>">
+    <meta property="og:url" content="<%= pageUrl %>">
+    <meta property="og:image" content="<%= ogImageUrl %>">
+    <meta property="og:image:alt" content="Cafe Menü serpme kahvaltı ve menü çeşitleri">
+    <meta property="og:locale" content="tr_TR">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="<%= pageTitle %>">
+    <meta name="twitter:description" content="<%= pageDescription %>">
+    <meta name="twitter:image" content="<%= ogImageUrl %>">
+
+    <script type="application/ld+json"><%- JSON.stringify(jsonLd).replace(/</g, '\\u003c') %></script>
     <link rel="stylesheet" href="<%= base %>/style.css">
 </head>
 <body>
+    <a href="#mainContent" class="skip-link">Ana içeriğe geç</a>
+
     <div class="page-shell">
         <header class="site-header">
             <div class="shell-inner site-header-inner">
                 <a href="<%= base %>/" class="brand-link" aria-label="QR Menü ana sayfa">
-                    <img src="<%= base %>/img/logo.svg" alt="Cafe Menü">
+                    <img src="<%= base %>/img/logo.svg" alt="Cafe Menü" width="295" height="138">
                 </a>
                 <a class="header-cta" href="tel:+905555555555" aria-label="Bizi arayın: 0555 555 55 55">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -32,7 +125,7 @@
                     </a>
                     <% for (let i = 0; i < categorySort.length; i++) { %>
                         <a href="<%= base %>/category/<%= categorySort[i].categorySlug %>/" class="category-chip">
-                            <img src="<%= base %><%= categorySort[i].categoryImage %>" alt="" width="24" height="24">
+                            <img src="<%= base %><%= categorySort[i].categoryImage %>" alt="" width="24" height="24" loading="<%= i < 2 ? 'eager' : 'lazy' %>">
                             <span><%= categorySort[i].categoryName %></span>
                         </a>
                     <% } %>
@@ -40,7 +133,7 @@
             </div>
         </nav>
 
-        <main class="menu-main">
+        <main class="menu-main" id="mainContent">
             <div class="shell-inner">
                 <div class="menu-toolbar">
                     <div class="menu-heading-group">
@@ -64,6 +157,8 @@
                     </div>
                 </div>
 
+                <p class="menu-hint">İpucu: Bir ürünü paylaşmak için üzerine <strong>2 saniye basılı tutun</strong>.</p>
+
                 <% if (product.length > 0) { %>
                     <section class="products" aria-label="Ürün listesi">
                         <% for (let i = 0; i < product.length; i++) {
@@ -71,11 +166,20 @@
                             const catName = item.productCategory && item.productCategory.categoryName ? item.productCategory.categoryName : 'Genel';
                             const searchBlob = `${item.productName} ${item.productDescription} ${catName}`;
                         %>
-                            <article class="menu-card" data-search="<%= searchBlob %>">
+                            <article
+                                class="menu-card"
+                                id="<%= item._id %>"
+                                data-search="<%= searchBlob %>"
+                                data-share-title="<%= item.productName %>"
+                                data-share-price="<%= item.productPrice %>"
+                                data-share-url="<%= base %>/#<%= item._id %>"
+                            >
                                 <img
                                     src="<%= base %><%= item.productImage %>"
                                     alt="<%= item.productName %>"
-                                    loading="<%= i < 4 ? 'eager' : 'lazy' %>"
+                                    width="500"
+                                    height="375"
+                                    loading="<%= i < 2 ? 'eager' : 'lazy' %>"
                                     decoding="async"
                                 >
                                 <header class="card-head">
@@ -104,6 +208,27 @@
             </div>
         </main>
 
+        <dialog id="shareDialog" class="share-dialog" closedby="any" aria-labelledby="shareDialogTitle">
+            <div class="share-dialog-inner">
+                <div class="share-dialog-head">
+                    <div>
+                        <h2 id="shareDialogTitle">Ürünü Paylaş</h2>
+                        <p class="share-dialog-sub" id="shareDialogSub"></p>
+                    </div>
+                    <button type="button" class="share-close-btn" id="shareCloseBtn" aria-label="Kapat">×</button>
+                </div>
+
+                <input type="url" id="shareLinkInput" class="share-link-input" readonly aria-label="Paylaşım bağlantısı">
+
+                <div class="share-actions">
+                    <button type="button" class="share-btn share-btn-copy" id="copyShareLinkBtn">Linki Kopyala</button>
+                    <a class="share-btn share-btn-wa" id="whatsappShareLink" href="https://wa.me/" target="_blank" rel="noopener noreferrer">WhatsApp'ta Paylaş</a>
+                </div>
+
+                <p class="share-copy-status" id="shareCopyStatus" role="status"></p>
+            </div>
+        </dialog>
+
         <button type="button" id="myBtn" title="Yukarı çık" aria-label="Yukarı çık">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="m18 15-6-6-6 6"/>
@@ -125,6 +250,8 @@
                     </a>
                 </div>
                 <div class="footer-credit">
+                    <span>Güncelleme: <time datetime="<%= updatedIso %>">30 Aralık 2026</time></span>
+                    <span>·</span>
                     <a href="mailto:m.hudayihancerli@gmail.com" title="Programlayan">hudayihancerli</a>
                     <span>·</span>
                     <p><%= dateYear %></p>
