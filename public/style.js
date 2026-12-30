@@ -312,12 +312,14 @@
                 e.stopPropagation();
                 const willOpen = langMenu.hidden;
                 langMenu.hidden = !willOpen;
+                langMenu.classList.toggle('is-open', willOpen);
                 langBtn.setAttribute('aria-expanded', String(willOpen));
                 if (willOpen) positionLangMenu();
             });
             document.addEventListener('click', (e) => {
                 if (!langMenu.hidden && !langMenu.contains(e.target) && e.target !== langBtn) {
                     langMenu.hidden = true;
+                    langMenu.classList.remove('is-open');
                     langBtn.setAttribute('aria-expanded', 'false');
                 }
             });
@@ -334,6 +336,7 @@
                     langMenu.hidePopover();
                 } else {
                     langMenu.hidden = true;
+                    langMenu.classList.remove('is-open');
                     langBtn.setAttribute('aria-expanded', 'false');
                 }
             });

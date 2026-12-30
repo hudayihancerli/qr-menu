@@ -95,7 +95,7 @@
     display: none;
 }
 
-.lang-menu:not([hidden]) {
+.lang-menu.is-open {
     display: flex;
     flex-direction: column;
     gap: 0.15rem;
@@ -354,7 +354,7 @@
     display: none;
 }
 
-.lang-menu:not([hidden]) {
+.lang-menu.is-open {
     display: flex;
     flex-direction: column;
     gap: 0.15rem;
