@@ -6,34 +6,40 @@ Node.js, Express ve EJS ile geliştirilmiş kafe/restoran QR menü uygulaması. 
 
 ## Özellikler
 
-- **Mobil Odaklı Bistro Arayüzü:** Masaüstü ve tablette `subgrid` hizalı 4:3 kartlar; mobilde yatay bistro kart düzeni
-- **Yapışkan Yatay Kategori Çubuğu:** Tek dokunuşla kategori geçişi ve yatay kaydırma
-- **Anlık Türkçe Arama:** Menüde ürün adı, açıklama ve kategoriye göre canlı filtreleme
+- **Mobil Odaklı Bistro Arayüzü:** Masaüstü ve tablette `subgrid` hizalı 4:3 kartlar; mobilde yatay bistro kart düzeni ve `WebP` (`260w` / `500w` `srcset`) görseller
+- **9 Dil Desteği (Türkçe Varsayılan):** Tasarımla uyumlu özel açılır dil menüsü üzerinden **Türkçe**, **English**, **Deutsch**, **Русский**, **فارسی (RTL)**, **中文**, **한국어**, **日本語** ve **Español**
+- **Alerjen & Diyet Filtreleri:** Ürünlerde *Gluten*, *Süt*, *Yumurta*, *Kuruyemiş*, *Vejetaryen*, *Acı* rozetleri ve tek dokunuşla alerjensiz/vejetaryen filtreleme
+- **Masa QR Kodu & Masa Rozeti:** Admin panelinde masa numarasına özel (`?masa=5`) indirilebilir **PNG / SVG** QR kodu üretici ve menüde masa rozeti
+- **Gerçek Ziyaret & Paylaşım İstatistikleri:** Admin panelinde gerçek QR menü girişi ve ürün paylaşım sayıları
 - **1.5 Saniye Basılı Tutarak Paylaşma:** Ürün kartına 1.5 saniye basılı tutunca açılan paylaşım penceresi üzerinden **Linki Kopyala** ve **WhatsApp'ta Paylaş** (doğrudan ürüne kaydıran `#prod-...` bağlantısı ile)
-- **Admin Paneli:** Sayfa altındaki **Admin** bağlantısından (`/login`) erişim; canlı demoda salt okunur, yerelde (`npm start`) tam ekleme/düzenleme/silme
 - **GEO & SEO Uyumlu:** `Restaurant` / `Menu` / `MenuItem` / `BreadcrumbList` JSON-LD yapısal verileri, Open Graph etiketleri, `sitemap.xml`, `robots.txt` ve `llms.txt`
 - **Çift Veri Modu:** `USE_MONGODB = false` ile kurulumsuz mock veri veya `USE_MONGODB = true` ile gerçek MongoDB
 
 ## Mobil Ekran Görüntüleri (iPhone 17)
 
-| Menü Görünümü | Basılı Tut & Paylaş (1.5 sn) |
+| Menü, Masa & Alerjenler | 9 Dil Seçim Menüsü |
 | :---: | :---: |
-| ![Mobil Menü](docs/screenshots/mobile-menu.png) | ![Ürün Paylaşım Penceresi](docs/screenshots/mobile-share.png) |
+| ![Mobil Menü](docs/screenshots/mobile-menu.png) | ![Özel Dil Menüsü](docs/screenshots/mobile-lang.png) |
 
-| Admin Girişi | Admin Paneli (Salt Okunur Demo) |
+| Basılı Tut & Paylaş (1.5 sn) | Admin İstatistikler & Masa QR |
 | :---: | :---: |
-| ![Admin Girişi](docs/screenshots/mobile-login.png) | ![Admin Paneli](docs/screenshots/mobile-admin.png) |
+| ![Ürün Paylaşım Penceresi](docs/screenshots/mobile-share.png) | ![Admin İstatistikler ve Masa QR](docs/screenshots/mobile-admin.png) |
+
+| Admin Girişi |
+| :---: |
+| ![Admin Girişi](docs/screenshots/mobile-login.png) |
 
 ## Admin Paneli
 
 - Menü sayfasının en altındaki **Admin** bağlantısına tıklayarak (veya `/login` adresinden) giriş yapabilirsiniz.
 - **Varsayılan Demo Giriş Bilgileri:** `admin` / `admin123`
+- **Canlı İstatistikler & Masa QR:** Gerçek ziyaret/paylaşım sayacı ve masa QR kodu üretici (PNG / SVG) hem canlı demoda hem yerelde aktiftir.
 - **Canlı Demo (GitHub Pages):** Başkalarının menüyü değiştirmemesi için ekleme, düzenleme ve silme butonları kilitlidir (`disabled`).
 - **Yerel Sunucu (`npm start`):** Kategori ve ürün ekleme, düzenleme ve silme işlemlerinin tamamı aktiftir.
 
 ## Gereksinimler
 
-- **Node.js 20+** ve **npm**
+- **Node.js 20+** (GitHub Actions'ta **Node.js 24**) ve **npm**
 
 ## Kurulum ve Kullanım (Varsayılan Mock Veri Modu)
 
