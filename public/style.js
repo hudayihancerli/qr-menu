@@ -60,8 +60,23 @@
     const emptyEl = document.getElementById('emptySearchState');
     const clearBtn = document.getElementById('clearSearchBtn');
     const allergenBtns = Array.from(document.querySelectorAll('[data-allergen-filter]'));
-    const langSelect = document.getElementById('langSelect');
+    const langBtn = document.getElementById('langBtn');
+    const langBtnLabel = document.getElementById('langBtnLabel');
+    const langMenu = document.getElementById('langMenu');
+    const langOptions = Array.from(document.querySelectorAll('.lang-option[data-lang]'));
     const tableBadge = document.getElementById('tableBadge');
+
+    const LANG_SHORT_LABELS = {
+        tr: 'TR · Türkçe',
+        en: 'EN · English',
+        de: 'DE · Deutsch',
+        ru: 'RU · Русский',
+        fa: 'FA · فارسی',
+        zh: 'ZH · 中文',
+        ko: 'KO · 한국어',
+        ja: 'JA · 日本語',
+        es: 'ES · Español'
+    };
 
     const urlParams = new URLSearchParams(window.location.search);
     const tableParam = (urlParams.get('masa') || '').trim();
@@ -139,7 +154,12 @@
             // ignore
         }
 
-        if (langSelect) langSelect.value = currentLang;
+        if (langBtnLabel) {
+            langBtnLabel.textContent = LANG_SHORT_LABELS[currentLang] || 'TR · Türkçe';
+        }
+        langOptions.forEach((opt) => {
+            opt.setAttribute('aria-checked', String(opt.dataset.lang === currentLang));
+        });
         document.documentElement.lang = currentLang;
         document.documentElement.dir = t.dir || 'ltr';
 
@@ -268,8 +288,56 @@
         });
     }
 
-    if (langSelect) {
-        langSelect.addEventListener('change', () => applyLanguage(langSelect.value));
+    if (langBtn && langMenu) {
+        const positionLangMenu = () => {
+            const rect = langBtn.getBoundingClientRect();
+            const menuWidth = 185;
+            const left = Math.max(12, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 12));
+            langMenu.style.top = `${rect.bottom + 8}px`;
+            langMenu.style.left = `${left}px`;
+        };
+
+        const supportsPopover = Object.hasOwn(HTMLElement.prototype, 'popover');
+        if (supportsPopover) {
+            langMenu.addEventListener('toggle', (e) => {
+                const isOpen = e.newState === 'open';
+                langBtn.setAttribute('aria-expanded', String(isOpen));
+                if (isOpen) positionLangMenu();
+            });
+        } else {
+            langMenu.removeAttribute('popover');
+            langMenu.hidden = true;
+            langMenu.style.position = 'fixed';
+            langBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const willOpen = langMenu.hidden;
+                langMenu.hidden = !willOpen;
+                langBtn.setAttribute('aria-expanded', String(willOpen));
+                if (willOpen) positionLangMenu();
+            });
+            document.addEventListener('click', (e) => {
+                if (!langMenu.hidden && !langMenu.contains(e.target) && e.target !== langBtn) {
+                    langMenu.hidden = true;
+                    langBtn.setAttribute('aria-expanded', 'false');
+                }
+            });
+        }
+
+        window.addEventListener('resize', () => {
+            if (langBtn.getAttribute('aria-expanded') === 'true') positionLangMenu();
+        }, { passive: true });
+
+        langOptions.forEach((opt) => {
+            opt.addEventListener('click', () => {
+                applyLanguage(opt.dataset.lang || 'tr');
+                if (supportsPopover && typeof langMenu.hidePopover === 'function') {
+                    langMenu.hidePopover();
+                } else {
+                    langMenu.hidden = true;
+                    langBtn.setAttribute('aria-expanded', 'false');
+                }
+            });
+        });
     }
 
     // Initialize language (URL ?lang= > localStorage > Turkish default)
