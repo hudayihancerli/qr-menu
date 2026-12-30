@@ -31,16 +31,22 @@ Node.js, Express ve EJS ile geliştirilmiş kafe/restoran QR menü uygulaması. 
 - **Canlı Demo (GitHub Pages):** Başkalarının menüyü değiştirmemesi için ekleme, düzenleme ve silme butonları kilitlidir (`disabled`).
 - **Yerel Sunucu (`npm start`):** Kategori ve ürün ekleme, düzenleme ve silme işlemlerinin tamamı aktiftir.
 
-## Kullanım (Varsayılan Mock Veri Modu)
+## Gereksinimler
 
-Veritabanı kurulumuna gerek kalmadan doğrudan çalıştırabilirsiniz:
+- **Node.js 20+** ve **npm**
+
+## Kurulum ve Kullanım (Varsayılan Mock Veri Modu)
+
+Veritabanı kurulumuna gerek kalmadan projeyi klonlayıp doğrudan çalıştırabilirsiniz:
 
 ```bash
+git clone https://github.com/hudayihancerli/qr-menu.git
+cd qr-menu
 npm install
 npm start
 ```
 
-Uygulama `http://localhost:5000` adresinde açılır.
+Geliştirme sırasında otomatik yeniden başlatma için `npm run dev` kullanabilirsiniz. Uygulama varsayılan olarak `http://localhost:5000` adresinde açılır (`PORT` ve `SESSION_SECRET` isteğe bağlı olarak `.env` ile değiştirilebilir).
 
 ## Statik Site Üretimi (GitHub Pages)
 
